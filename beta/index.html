@@ -508,6 +508,9 @@ body.has-bbar .wrap { padding-bottom:0; }
 .ben-field select, .ben-field input[type=number] { width:100%; font:inherit; font-size:16px; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:8px; min-height:44px; padding:8px 10px; }
 .ben-two { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
 .ben-sub { margin-top:10px; }
+.ben-chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+.ben-chips button { font:inherit; font-size:12px; font-weight:700; min-height:32px; padding:0 11px; border-radius:16px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+.ben-chips button.on { background:var(--brassL); border-color:var(--brass); color:var(--brassD); }
 .ben-hint { font-size:11px; color:var(--sub); line-height:1.55; margin:8px 0 0; }
 .ben-lnk { font:inherit; font-size:11px; font-weight:700; color:var(--brassD); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; }
 .ben-match { margin-top:12px; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
@@ -1089,6 +1092,26 @@ function getMgmtLabel(item) {
 function isSelfMgmt(m) { return !!(m&&m.indexOf('자가')>=0); }
 function isServiceFree(m) { return !!(m&&m.indexOf('서비스프리')>=0); }
 function f10(n) { return Math.floor(n/10)*10; }
+/* 특정 기간 할인(대분류 3종): pct=퍼센트 할인, off=금액 할인(월), bill=금액으로 청구(월). 기존 반값/1만원 청구는 pct 50 / bill 10000 으로 취급 */
+function spRate(kind, v, base) {
+  v = Number(v) || 0;
+  if (kind === 'pct') return f10(base * (1 - v / 100));
+  if (kind === 'off') return f10(Math.max(0, base - v));
+  return Math.max(0, Math.floor(v));
+}
+function spOf(item) {
+  if (!item || item.isRerental) return null;
+  var d = item.discounts || {};
+  if (d.만원) return { kind:'bill', v:10000, m:item.만원개월 || 0 };
+  if (d.반값) { var s0 = item.sp; if (s0 && s0.kind) return { kind:s0.kind, v:s0.v, m:item.반값개월 || 0 }; return { kind:'pct', v:50, m:item.반값개월 || 0 }; }
+  return null;
+}
+function spLabelOf(kind, v) {
+  v = Number(v) || 0;
+  if (kind === 'pct') return v === 50 ? '반값' : '−' + v + '%';
+  if (kind === 'bill') return v === 10000 ? '1만원 청구' : won(v) + ' 청구';
+  return '월 ' + won(v) + ' 할인';
+}
 function won(n) { return (n||0).toLocaleString('ko-KR')+'원'; }
 // 약정년이 1 미만이면(0.25/0.5 등) 개월 단위 약정(단기렌탈 등)을 뜻함 — 표시만 "N개월"로, 내부 계산(약정년*12)은 그대로 둬도 정확함
 function yakjLabel(y) { y = Number(y)||0; return y < 1 ? (Math.round(y*12) + '개월') : (y + '년'); }
@@ -1353,7 +1376,7 @@ if (item.tasabosangOn&&hasTasab) {
 } else if (re1년On) {
   monthly=f10(discounted*0.8); halfMonthly=0; hvMonths=0;
 } else if (isSpecialRate) {
-  halfMonthly=d.만원?10000:f10(discounted*0.5);
+  var _sp0=spOf(item)||{kind:'pct',v:50}; halfMonthly=spRate(_sp0.kind,_sp0.v,discounted);
   hvMonths=d.만원
     ? ((item.만원개월===undefined||item.만원개월===null)?0:item.만원개월)
     : ((item.반값개월===undefined||item.반값개월===null)?0:item.반값개월);
@@ -1419,6 +1442,8 @@ if (item.tasabosangOn&&hasTasab) {
     monthly=tasab1년Rate;
   }
 
+  var _spo=spOf(item);
+  var spLabel=(st==='선납2'&&sunap&&sunap.s2HalfMo>0)?(sunap.s2Kind==='manwon'?'1만원 청구':'반값'):(_spo?spLabelOf(_spo.kind,_spo.v):'반값');
   var discLabel='';
   if (isRe) {
     discLabel=reDisc==='3'?'재렌탈 -3%':reDisc==='6'?'재렌탈 -6%':'';
@@ -1440,7 +1465,7 @@ if (item.tasabosangOn&&hasTasab) {
     base:base,displayBase:displayBase,
     monthly:monthly,halfMonthly:halfMonthly,normalMonthly:normalMonthly,
     months:months,total:total,sunap:sunap,hasPromo:hasPromo,
-    hvMonths:hvMonths,isHanval:isHv,isManwon:!!d.만원||(sunap&&sunap.s2Kind==='manwon'&&hvMonths>0),discLabel:discLabel,
+    hvMonths:hvMonths,spLabel:spLabel,isHanval:isHv,isManwon:!!d.만원||(sunap&&sunap.s2Kind==='manwon'&&hvMonths>0),discLabel:discLabel,
     hasBmp:hasBmp,
     bmpName:(bmpLines&&bmpLines.length?bmpLines.map(function(l){return l.name+(l.isPer&&l.cnt>1?' '+l.cnt+'개':'');}).join(', '):''),
     bmpAmt:bmpPrice,bmpCnt:bmpCnt,isBmpPer:isBmpPer,bmpLines:bmpLines,
@@ -1652,9 +1677,8 @@ function renderBoxRow(item, idx, c, isCashMode, isSunap2, _isOpen) {
   else if (c.discLabel) tags.push(c.discLabel);
   if (!isCashMode) {
     if (item.isRerental && item.재렌탈1년on) tags.push('1년 -20%');
-    else if (!item.isRerental && d.반값 && item.선납 !== '선납2') tags.push('반값' + (item.반값개월 ? ' ' + item.반값개월 + '개월' : ''));
-    else if (!item.isRerental && d.만원 && item.선납 !== '선납2') tags.push('1만원 청구' + (item.만원개월 ? ' ' + item.만원개월 + '개월' : ''));
-    else if (!item.isRerental && item.선납 === '선납2' && c.sunap && c.sunap.s2HalfMo > 0) tags.push((c.isManwon ? '1만원 청구 ' : '반값 ') + c.sunap.s2HalfMo + '개월');
+    else if (!item.isRerental && (d.반값 || d.만원) && item.선납 !== '선납2') { var _spm = (spOf(item) || {}).m || 0; tags.push(c.spLabel + (_spm ? ' ' + _spm + '개월' : '')); }
+    else if (!item.isRerental && item.선납 === '선납2' && c.sunap && c.sunap.s2HalfMo > 0) tags.push(c.spLabel + ' ' + c.sunap.s2HalfMo + '개월');
   }
   var korCnt = (item.kors || []).filter(function(k) { return k.on; }).length;
   if (korCnt > 0) tags.push('코라솔 ' + korCnt + '건');
@@ -1692,7 +1716,7 @@ function renderOptionPanels(item, idx, c, isCashMode, isSunap2) {
   var _sumPrice=_baseP;
   if(!isCashMode){
     if(_ki&&_ki.isHanval&&_ki.hvInSup>0&&_ki.normalInSup>0){
-      _sumPrice=_baseP+' <span style="font-size:12px;color:#fbbf24">('+(c.isManwon?'1만원 청구':'반값')+' '+_ki.hvInSup+'개월 '+won(_ki.halfRenM)+')</span>';
+      _sumPrice=_baseP+' <span style="font-size:12px;color:#fbbf24">('+c.spLabel+' '+_ki.hvInSup+'개월 '+won(_ki.halfRenM)+')</span>';
     } else if(!_ki&&c.isHanval&&!_isSunap2){
       _sumPrice=_baseP+' <span style="font-size:12px;color:#86efac">→ '+won(c.halfMonthly)+'/월</span>';
     }
@@ -2006,14 +2030,13 @@ function renderResultBox(item, idx, c, d, isSunap2) {
 
   if (ki && ki.isHanval) {
     var _st1 = item.선납 || 'none';
-    var _periodLabel = c.tasab1년On ? '1년간' : (c.isRe && c.re1년On) ? '1년간' : c.isManwon ? '1만원 청구 기간' : '반값 기간';
+    var _periodLabel = c.tasab1년On ? '1년간' : (c.isRe && c.re1년On) ? '1년간' : c.spLabel + ' 기간';
     var _buildChain = function(useHalf) {
       var steps = _baseChainSteps(item, c, d);
       if (c.tasab1년On) steps.push({label:'타사보상 1년특가', val: useHalf?c.tasab1년Rate:c.normalMonthly});
       else if (c.isRe && c.re1년On) steps.push({label:'재렌탈 1년특가', val: useHalf?c.monthly:c.normalMonthly});
-      else if (_st1==='선납2' && c.sunap) steps.push({label: useHalf ? (c.isManwon?'1만원 청구':'반값') : '선납2', val: useHalf?c.sunap.s2HalfM:c.sunap.s2AfterM});
-      else if (d.반값 && useHalf) steps.push({label:'반값', val:c.halfMonthly});
-      else if (d.만원 && useHalf) steps.push({label:'1만원 청구', val:c.halfMonthly});
+      else if (_st1==='선납2' && c.sunap) steps.push({label: useHalf ? c.spLabel : '선납2', val: useHalf?c.sunap.s2HalfM:c.sunap.s2AfterM});
+      else if ((d.반값 || d.만원) && useHalf) steps.push({label:c.spLabel, val:c.halfMonthly});
       steps.push({label:'코라솔', val: useHalf?ki.halfRenM:(ki.normalRenM!=null?ki.normalRenM:ki.renM)});
       return steps;
     };
@@ -2049,12 +2072,12 @@ function renderResultBox(item, idx, c, d, isSunap2) {
   } else if (c.isHanval && c.hvMonths > 0 && c.hvMonths < c.months) {
     var _buildChainH = function(useHalf) {
       var steps = _baseChainSteps(item, c, d);
-      if (useHalf) steps.push({label: c.isManwon?'1만원 청구':'반값', val:c.halfMonthly});
+      if (useHalf) steps.push({label: c.spLabel, val:c.halfMonthly});
       return steps;
     };
     h += '<div class="res-main"><span>월 납입액</span><span>' + won(c.normalMonthly) + '/월</span></div>';
     h += '<div style="font-size:11px;padding:2px 0 8px 14px;line-height:1.9">' + _chainHtml(_buildChainH(false)) + '</div>';
-    h += '<div class="res-sub" style="color:#15803D"><span>&#8627; ' + (c.isManwon?'1만원 청구 기간':'반값 기간') + ' ' + c.hvMonths + '개월</span><span>' + won(c.halfMonthly) + '/월</span></div>';
+    h += '<div class="res-sub" style="color:#15803D"><span>&#8627; ' + c.spLabel + ' 기간 ' + c.hvMonths + '개월</span><span>' + won(c.halfMonthly) + '/월</span></div>';
     h += '<div style="font-size:11px;padding:2px 0 0 14px;line-height:1.9">' + _chainHtml(_buildChainH(true)) + '</div>';
     h += '<div class="res-sub" style="margin-top:4px"><span>&#8627; 이후 ' + (c.months - c.hvMonths) + '개월</span><span>' + won(c.normalMonthly) + '/월</span></div>';
   } else if (item.선납 === '60' && c.months <= 60) {
@@ -2073,7 +2096,7 @@ function renderResultBox(item, idx, c, d, isSunap2) {
     var _stF = item.선납 || 'none';
     var _chainF = _baseChainSteps(item, c, d);
     if (_stF==='선납2' && c.sunap) _chainF.push({label:'선납2', val:c.sunap.인하후});
-    if (c.isHanval && !isSunap2) _chainF.push({label: c.isManwon?'1만원 청구':'반값', val:c.halfMonthly});
+    if (c.isHanval && !isSunap2) _chainF.push({label: c.spLabel, val:c.halfMonthly});
     if (_chainF.length > 1) {
       h += '<div style="font-size:11px;padding:2px 0 0 14px;line-height:1.9">' + _chainHtml(_chainF) + '</div>';
     }
@@ -2800,7 +2823,7 @@ function applyBulk(){
     else if (field==='half') {
       if (cart[idx].isRerental) cart[idx].재렌탈1년on=(val==='on');
       else {
-        cart[idx].discounts=Object.assign({},cart[idx].discounts,{반값:(val==='on')});
+        cart[idx].sp=null; cart[idx].discounts=Object.assign({},cart[idx].discounts,{반값:(val==='on')});
         if (val==='on') cart[idx].discounts.만원=false, cart[idx].만원개월=0; // 반값/1만원 청구는 동시 적용 불가
         if (val==='on') {
           var hvMax=cart[idx].약정년*12;
@@ -2930,7 +2953,7 @@ function setS2Combo(idx,opt){
 }
 function setPeriodDisc(idx,kind){
   var d=Object.assign({},cart[idx].discounts,{반값:kind==='half',만원:kind==='manwon'});
-  cart[idx].discounts=d;
+  cart[idx].discounts=d; cart[idx].sp=null;
   if (kind!=='half') cart[idx].반값개월=0;
   if (kind!=='manwon') cart[idx].만원개월=0;
   if (kind!=='none'){cart[idx].tasabosangOn=false;cart[idx].tasab1년on=false;}
@@ -3870,8 +3893,8 @@ function computeQuoteRows(cart){
       bg=[yakjLabel(item.약정년)+' 약정 / '+ml+(ml==='방문관리'&&item.관리주기&&item.관리주기!=='-'?' ('+item.관리주기+')':'')];
       if(item.isRerental)bg[0]+=' / 재렌탈';
       if(item.tasabosangOn)bg[0]+=' / 타사보상';
-      if(c.isHanval&&c.hvMonths>0){var _hvLbl=c.isManwon?'1만원 청구':'반값';bg[0]+= c.hvMonths<c.months ? (' / '+_hvLbl+' '+c.hvMonths+'개월 ('+c.halfMonthly.toLocaleString('ko-KR')+'원/월)') : (' / '+_hvLbl+' '+c.hvMonths+'개월');}
-      else if(item.선납==='선납2'&&c.sunap&&c.sunap.s2HalfMo>0){bg[0]+=' / '+(c.isManwon?'1만원 청구':'반값')+' '+c.sunap.s2HalfMo+'개월 ('+c.sunap.s2HalfM.toLocaleString('ko-KR')+'원/월)';}
+      if(c.isHanval&&c.hvMonths>0){var _hvLbl=c.spLabel;bg[0]+= c.hvMonths<c.months ? (' / '+_hvLbl+' '+c.hvMonths+'개월 ('+c.halfMonthly.toLocaleString('ko-KR')+'원/월)') : (' / '+_hvLbl+' '+c.hvMonths+'개월');}
+      else if(item.선납==='선납2'&&c.sunap&&c.sunap.s2HalfMo>0){bg[0]+=' / '+c.spLabel+' '+c.sunap.s2HalfMo+'개월 ('+c.sunap.s2HalfM.toLocaleString('ko-KR')+'원/월)';}
       if(c.tasab1년On)bg[0]+=' / 타사보상 1년 특가';
       if(item.선납&&item.선납!=='none'&&item.선납!=='선납2'){bg[0]+=' / '+item.선납+'개월 선납';}
       if(ki){ki.lines.forEach(function(l){bg.push('코라솔 '+l.prod+' '+l.cnt+'구좌 결합');});}
@@ -3884,9 +3907,8 @@ function computeQuoteRows(cart){
       var discParts=[];
       if(item.tasabosangOn) discParts.push('타사보상');
       if(c.discLabel) discParts.push(c.discLabel);
-      if(!item.isRerental&&d.반값&&item.선납!=='선납2') discParts.push('반값'+(item.반값개월?' '+item.반값개월+'개월':''));
-      else if(!item.isRerental&&d.만원&&item.선납!=='선납2') discParts.push('1만원 청구'+(item.만원개월?' '+item.만원개월+'개월':''));
-      else if(!item.isRerental&&item.선납==='선납2'&&c.sunap&&c.sunap.s2HalfMo>0) discParts.push((c.isManwon?'1만원 청구 ':'반값 ')+c.sunap.s2HalfMo+'개월');
+      if(!item.isRerental&&(d.반값||d.만원)&&item.선납!=='선납2'){ var _spm2=(spOf(item)||{}).m||0; discParts.push(c.spLabel+(_spm2?' '+_spm2+'개월':'')); }
+      else if(!item.isRerental&&item.선납==='선납2'&&c.sunap&&c.sunap.s2HalfMo>0) discParts.push(c.spLabel+' '+c.sunap.s2HalfMo+'개월');
       if(ki) discParts.push('코라솔');
       discBadge=discParts.join(' · ');
     }
@@ -4946,8 +4968,7 @@ function itemFacts(it){
     ['할인',cash?cashDisc:(it.isRerental?rrDisc:bulkDesc(it,'disc'))],
     ['선납',(it.선납&&it.선납!=='none')?(it.선납==='선납2'?'선납2':it.선납+'선납'):'없음'],
     ['선납2 설정',s2],
-    ['반값',(!cash&&d.반값)?('적용'+pdM(it.반값개월)):'없음'],
-    ['1만원 청구',(!cash&&d.만원)?('적용'+pdM(it.만원개월)):'없음'],
+    ['특정 기간 할인',(!cash&&spOf(it))?(spLabelOf(spOf(it).kind,spOf(it).v)+pdM(spOf(it).m)):'없음'],
     ['재렌탈 1년 할인',it.재렌탈1년on?'적용':'없음'],
     ['타사보상',it.tasabosangOn?'적용':'없음'],
     ['코라솔',((it.kors||[]).filter(function(k){return k.on;}).length)+'건'],
@@ -4989,11 +5010,12 @@ function openItemTab(idx,tab){
   cart[idx]._detailOpen=true; renderCart(); setDetailTab(tab);
 }
 var benS=null;
+var SP_DEF={pct:50,off:5000,bill:10000}, SP_KINDS=['pct','off','bill'];
 /* 제품에 현재 적용된 값 읽기 (혜택 화면·시트 요약 공용) */
 function benDiscOf(it){ if(it.구매방법==='cash'){ var cd0=it.일시불할인||'none'; return cd0==='10'?'일시불 −10%':cd0==='15'?'일시불 −15% (이전)':cd0==='1010'?'일시불 −10%+10% (이전)':'none'; }
   if(it.isRerental) return it.재렌탈할인==='3'?'재렌탈 −3%':it.재렌탈할인==='6'?'재렌탈 −6%':'none'; var d=it.discounts||{}; return d.동시결합?'동시결합':d.동시구매?'동시구매':d.결합?'결합':d.페스타?'페스타':'none'; }
-function benPerOf(it){ var d=it.discounts||{}; return d.반값?'half':d.만원?'manwon':(it.tasab1년on?'tasab1':(it.isRerental&&it.재렌탈1년on?'re1':'none')); }
-function benPerLabel(it){ var k=benPerOf(it); if(k==='none') return ''; if(k==='tasab1') return '타사보상 1년 추가 할인'; if(k==='re1') return '재렌탈 1년 추가 할인'; var m=(k==='half'?it.반값개월:it.만원개월)||0; return (k==='half'?'반값':'1만원 청구')+(m?' '+m+'개월':' 전기간'); }
+function benPerOf(it){ var sp=spOf(it); if(sp) return sp.kind; return it.tasab1년on?'tasab1':(it.isRerental&&it.재렌탈1년on?'re1':'none'); }
+function benPerLabel(it){ var k=benPerOf(it); if(k==='none') return ''; if(k==='tasab1') return '타사보상 1년 추가 할인'; if(k==='re1') return '재렌탈 1년 추가 할인'; var sp=spOf(it)||{}; return spLabelOf(k,sp.v)+(sp.m?' '+sp.m+'개월':' 전기간'); }
 function benHas(kind,it){
   if(kind==='kor') return !!benS.kor.prod && (it.kors||[]).some(function(k){return k.on&&k.prod===benS.kor.prod;});
   if(kind==='disc') return benS.disc.type!=='none' && benDiscOf(it)===benS.disc.type;
@@ -5027,7 +5049,8 @@ function benInitKind(kind){
     var pc={}; cart.forEach(function(it){ var pk=benPerOf(it); if(pk!=='none') pc[pk]=(pc[pk]||0)+1; });
     var pt=benTop(pc), fpI=null;
     cart.forEach(function(it){ if(!fpI&&pt&&benPerOf(it)===pt) fpI=it; });
-    benS.per={type:pt||'half',months:(fpI&&(pt==='half'||pt==='manwon'))?((pt==='half'?fpI.반값개월:fpI.만원개월)||0):0,sel:{}};
+    var sp0=fpI?spOf(fpI):null;
+    benS.per={type:pt||'pct',value:sp0?sp0.v:SP_DEF[pt||'pct'],months:sp0?sp0.m:0,sel:{}};
   } else if(kind==='jiro'){
     benS.jiro={on:true,sel:{}};
   }
@@ -5087,7 +5110,7 @@ function benEligX(kind,it){
     return '';
   }
   if(it.선납==='선납2') return '분산 선납은 자체 기간 할인 사용';
-  if(it.tasabosangOn&&(t==='half'||t==='manwon')) return '타사보상과 함께 불가';
+  if(it.tasabosangOn&&SP_KINDS.indexOf(t)>=0) return '타사보상과 함께 불가';
   return '';
 }
 function benElig(kind,it){
@@ -5105,7 +5128,8 @@ function benSet(kind,key,val){
   var o=benS[kind];
   if(key==='t1') val=(val===true||val==='true');
   if(key==='on') val=(val==='1'||val===true);
-  o[key]=(key==='si'||key==='oi'||key==='cnt'||key==='months'||key==='smo')?(parseInt(val)||(key==='cnt'?1:0)):val;
+  o[key]=(key==='si'||key==='oi'||key==='cnt'||key==='months'||key==='smo')?(parseInt(val)||(key==='cnt'?1:0)):(key==='value'?(parseFloat(val)||0):val);
+  if(kind==='per'&&key==='type'&&SP_DEF[val]!==undefined) o.value=SP_DEF[val];
   if(key==='cnt'&&o.cnt<1) o.cnt=1;
   if((key==='months'||key==='smo')&&o[key]<0) o[key]=0;
   if(key==='prod'||key==='type'||key==='period'||key==='on'){ if(kind==='kor'||kind==='sun'){ o.si=0; o.oi=0; } benPre(kind); }
@@ -5121,7 +5145,7 @@ function benAll(kind,on){
 function benLabel(kind,o){
   if(kind==='kor') return o.prod?KORASOL[o.prod].name:'미적용';
   if(kind==='disc') return o.type==='none'?'미적용':o.type;
-  if(kind==='per') return o.type==='none'?'미적용':o.type==='tasab1'?'타사보상 1년 추가 할인':o.type==='re1'?'재렌탈 1년 추가 할인':((o.type==='half'?'반값':'1만원 청구')+(o.months?' '+o.months+'개월':' 전기간'));
+  if(kind==='per') return o.type==='none'?'미적용':o.type==='tasab1'?'타사보상 1년 추가 할인':o.type==='re1'?'재렌탈 1년 추가 할인':(spLabelOf(o.type,o.value)+(o.months?' '+o.months+'개월':' 전기간'));
   if(kind==='jiro') return o.on?'지로납부':'자동납부';
   return o.type==='none'?'미적용':o.type==='선납2'?'분산 선납(선납2)':o.period+'선납';
 }
@@ -5131,6 +5155,7 @@ function benApply(kind){
   var o=benS[kind], rel=benRel(kind);
   var idxs=Object.keys(o.sel).map(Number).filter(function(i){return cart[i]&&!benElig(kind,cart[i]);});
   if(!idxs.length) return;
+  if(kind==='per'&&benPerErr()) return;
   var flagsOff=function(it){ var d=it.discounts||{}; d.동시구매=d.결합=d.동시결합=d.페스타=d.반값=d.만원=false; it.discounts=d; };
   idxs.forEach(function(i){
     var it=cart[i];
@@ -5147,9 +5172,10 @@ function benApply(kind){
         it.discounts=d;
       }
     } else if(kind==='per'){
-      var mo=Math.max(0,Math.min(parseInt(o.months)||0,(it.약정년||0)*12));
-      it.discounts=Object.assign({},it.discounts||{},{반값:o.type==='half',만원:o.type==='manwon'});
-      it.반값개월=o.type==='half'?mo:0; it.만원개월=o.type==='manwon'?mo:0;
+      var mo=Math.max(0,Math.min(parseInt(o.months)||0,(it.약정년||0)*12)), isSp=SP_KINDS.indexOf(o.type)>=0;
+      it.discounts=Object.assign({},it.discounts||{},{반값:isSp,만원:false});
+      it.sp=isSp?{kind:o.type,v:o.value}:null;
+      it.반값개월=isSp?mo:0; it.만원개월=0;
       it.tasab1년on=(o.type==='tasab1');
       if(it.isRerental) it.재렌탈1년on=(o.type==='re1');
     } else if(kind==='jiro'){
@@ -5180,6 +5206,36 @@ function benOpen(kind){
   benRender();
 }
 function benReset(kind){ benInitKind(kind); benRender(); }
+function benPerErr(){
+  var o=benS.per, v=Number(o.value);
+  if(SP_KINDS.indexOf(o.type)<0) return '';
+  if(o.type==='pct'&&!(v>=1&&v<=99)) return '할인율은 1~99 사이로 입력해 주세요.';
+  if(o.type==='off'&&!(v>=1)) return '할인 금액을 입력해 주세요.';
+  if(o.type==='bill'&&!(v>=1)) return '청구 금액을 입력해 주세요.';
+  return '';
+}
+function benPerInfo(){
+  var o=benS.per, err=benPerErr();
+  if(SP_KINDS.indexOf(o.type)<0) return '';
+  if(err) return '<span class="ben-val" style="margin:0">'+err+'</span>';
+  var pi=-1; Object.keys(o.sel).forEach(function(k){ if(pi<0&&cart[k]) pi=+k; });
+  if(pi<0) cart.forEach(function(it,i){ if(pi<0&&!benElig('per',it)) pi=i; });
+  var mo=parseInt(o.months)||0, per=mo?mo+'개월 동안':'계약 전 기간';
+  if(pi<0) return '적용 기간: '+per;
+  try{
+    var it=cart[pi], cl=JSON.parse(JSON.stringify(it)); delete cl._calcSnap;
+    cl.discounts=Object.assign({},cl.discounts,{반값:true,만원:false}); cl.sp={kind:o.type,v:o.value}; cl.반값개월=Math.min(mo,(it.약정년||0)*12); cl.tasabosangOn=false;
+    var c0=calcItem(it), c1=calcItem(cl), nm=c0.normalMonthly, hm=c1.halfMonthly;
+    var warn=(o.type==='bill'&&hm>=nm)?' <b style="color:#B45309">· 현재 월 요금 이상이라 할인이 되지 않아요</b>':'';
+    return esc(it.제품명)+' 기준 월 '+won(nm)+' → <b style="color:var(--brassD)">'+won(hm)+'</b> ('+per+')'+(mo?' · 이후 월 '+won(nm):'')+warn;
+  }catch(e){ return '적용 기간: '+per; }
+}
+function benPerIn(key,val){
+  var o=benS.per; o[key]=(key==='value')?(parseFloat(val)||0):(parseInt(val)||0); if(o.months<0) o.months=0;
+  var el=document.getElementById('benPerInfo'); if(el) el.innerHTML=benPerInfo();
+  var b=document.getElementById('benApplyBtn'); if(b){ var n=Object.keys(o.sel).length; b.disabled=!n||!!benPerErr(); }
+}
+function benPerChip(v){ benS.per.value=v; benRender(); }
 function benCur(kind,it){
   if(kind==='kor') return (it.kors||[]).filter(function(k){return k.on;}).map(function(k){return (KORASOL[k.prod]||{}).name||k.prod;}).join(', ');
   if(kind==='disc'){ var x=benDiscOf(it); return x==='none'?'':x; }
@@ -5199,7 +5255,7 @@ function benList(kind){
 var BEN_KEYS=['disc','per','sun','kor','card','jiro'];
 var BEN_DEF={
   disc:{t:'할인',d:'결합 · 동시구매 · 동시결합 · 페스타 · 재렌탈 · 일시불'},
-  per:{t:'특정 기간 할인',d:'반값 · 1만원 청구 · 타사·재렌탈 1년 추가'},
+  per:{t:'특정 기간 할인',d:'퍼센트 할인 · 금액 할인 · 금액으로 청구'},
   sun:{t:'선납',d:'선납 · 분산 선납(선납2)'},
   kor:{t:'코라솔',d:'코웨이 라이프솔루션 연동'},
   card:{t:'제휴카드',d:'견적 전체 안내용 · 제품 선택 없음'},
@@ -5229,10 +5285,19 @@ function benBody(kind){
     h+='<label class="ben-sub">적용할 혜택</label><select onchange="benSet(\'disc\',\'type\',this.value)">'+f([['none','미적용'],['결합','결합 (-5%)'],['동시구매','동시구매 (-10%)'],['동시결합','동시결합 (10%+5%)'],['페스타','페스타 (-15%)'],['재렌탈 −3%','재렌탈 −3%'],['재렌탈 −6%','재렌탈 −6%'],['일시불 −10%','일시불 −10%']]).map(function(x){return benOpt(x[0],x[1],o.type);}).join('')+'</select>';
     if(!rel) h+='<p class="ben-hint">결합·동시구매·페스타는 신규 렌탈 제품에, 재렌탈 −3%/−6%는 재렌탈 제품에만 적용됩니다. 타사보상 제품은 결합·동시구매만 가능합니다. 일시불 −10%는 일시불 제품에만 적용되며, 선납·코라솔·지로납부는 일시불에서 쓸 수 없습니다.</p>';
   } else if(kind==='per'){
-    h+='<label class="ben-sub">적용할 혜택</label><select onchange="benSet(\'per\',\'type\',this.value)">'+f([['none','미적용'],['half','반값 (-50%)'],['manwon','1만원 청구'],['tasab1','타사보상 1년 추가 할인'],['re1','재렌탈 1년 추가 할인 (−20%)']]).map(function(x){return benOpt(x[0],x[1],o.type);}).join('')+'</select>';
+    h+='<label class="ben-sub">적용할 혜택</label><select onchange="benSet(\'per\',\'type\',this.value)">'+(any?benOpt('none','미적용',o.type):'')
+      +'<optgroup label="특정 기간 할인">'+[['pct','특정 기간 · 퍼센트 할인'],['off','특정 기간 · 금액 할인'],['bill','특정 기간 · 금액으로 청구']].map(function(x){return benOpt(x[0],x[1],o.type);}).join('')+'</optgroup>'
+      +'<optgroup label="조건부 혜택">'+[['tasab1','타사보상 1년 추가 할인'],['re1','재렌탈 1년 추가 할인 (−20%)']].map(function(x){return benOpt(x[0],x[1],o.type);}).join('')+'</optgroup></select>';
     if(!rel&&o.type==='re1') h+='<p class="ben-hint">재렌탈 제품에서 처음 12개월 동안 20% 추가 할인이 적용됩니다. 재렌탈 제품만 선택할 수 있어요.</p>';
     else if(!rel&&o.type==='tasab1') h+='<p class="ben-hint">구매방법이 타사보상인 제품에서 처음 12개월 동안 약정별 추가 할인이 적용됩니다. 제품 편집의 구매방법에서 타사보상을 먼저 선택해 주세요.</p>';
-    else if(!rel) h+='<label class="ben-sub">적용 기간 (개월, 0=전기간)</label><input type="number" min="0" value="'+o.months+'" onchange="benSet(\'per\',\'months\',this.value)"><p class="ben-hint">기간이 지나면 정상 요금으로 돌아갑니다. 약정 개월 수를 넘는 값은 제품별로 약정 기간까지만 반영됩니다.</p>';
+    else if(!rel){
+      var vl={pct:'할인율 (%)',off:'할인 금액 (원/월)',bill:'월 청구 금액 (원)'}[o.type]||'값';
+      var ch={pct:[10,20,30,50],off:[3000,5000,10000],bill:[10000,20000,30000]}[o.type]||[];
+      h+='<div class="ben-two"><div><label>'+vl+'</label><input type="number" inputmode="numeric" min="1" value="'+(o.value||'')+'" oninput="benPerIn(\'value\',this.value)"></div><div><label>적용 기간 (개월, 0=전기간)</label><input type="number" inputmode="numeric" min="0" value="'+o.months+'" oninput="benPerIn(\'months\',this.value)"></div></div>'
+        +'<div class="ben-chips">'+ch.map(function(x){return '<button type="button" class="'+(Number(o.value)===x?'on':'')+'" onclick="benPerChip('+x+')">'+(o.type==='pct'?x+'%':won(x))+'</button>';}).join('')+'</div>'
+        +'<p class="ben-hint" id="benPerInfo">'+benPerInfo()+'</p>'
+        +'<p class="ben-hint">'+({pct:'월 요금에서 입력한 비율만큼 깎아 청구합니다.',off:'월 요금에서 입력한 금액을 뺀 금액으로 청구합니다.',bill:'입력한 금액을 월 요금으로 청구합니다. (예: 1만원 청구)'}[o.type]||'')+' 기간이 지나면 정상 요금으로 돌아가며, 약정 개월 수를 넘는 값은 약정 기간까지만 반영됩니다.</p>';
+    }
   } else if(kind==='sun'){
     var G=SUNAP2[o.grade]||null;
     h+='<label class="ben-sub">적용할 혜택</label><select onchange="benSet(\'sun\',\'type\',this.value)">'+f([['none','미적용'],['period','선납'],['선납2','분산 선납(선납2)']]).map(function(x){return benOpt(x[0],x[1],o.type);}).join('')+'</select>';
@@ -5258,7 +5323,7 @@ function benBody(kind){
   var n=Object.keys(o.sel).length;
   h+=benList(kind);
   if(rel) h+='<div class="ben-acts"><button type="button" class="ben-btn" onclick="benReset(\''+kind+'\')">초기화</button><button type="button" class="ben-btn rel" onclick="benApply(\''+kind+'\')"'+(n?'':' disabled')+'>'+(n?n+'개 제품에서 해제':'해제할 제품 선택')+'</button></div>';
-  else h+='<div class="ben-acts"><button type="button" class="ben-btn" onclick="benReset(\''+kind+'\')">초기화</button><button type="button" class="ben-btn pri" onclick="benApply(\''+kind+'\')"'+(n?'':' disabled')+'>'+(n?n+'개 제품에 적용':'제품을 선택하세요')+'</button></div>'+(n?'':'<p class="ben-val">적용할 제품을 하나 이상 선택하세요.</p>');
+  else h+='<div class="ben-acts"><button type="button" class="ben-btn" onclick="benReset(\''+kind+'\')">초기화</button><button type="button" id="benApplyBtn" class="ben-btn pri" onclick="benApply(\''+kind+'\')"'+((n&&!(kind==='per'&&benPerErr()))?'':' disabled')+'>'+(n?n+'개 제품에 적용':'제품을 선택하세요')+'</button></div>'+(n?'':'<p class="ben-val">적용할 제품을 하나 이상 선택하세요.</p>');
   return h;
 }
 function renderBenefits(pick){ benInit(pick); benRender(); }

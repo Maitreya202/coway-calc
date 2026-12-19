@@ -1099,6 +1099,12 @@ function spRate(kind, v, base) {
   if (kind === 'off') return f10(Math.max(0, base - v));
   return Math.max(0, Math.floor(v));
 }
+function s2SpOf(s2) {
+  var k = s2 && s2.kind;
+  if (k === 'manwon') return { kind:'bill', v:10000 };
+  if (k === 'pct' || k === 'off' || k === 'bill') return { kind:k, v:Number(s2.v) || 0 };
+  return { kind:'pct', v:50 };
+}
 function spOf(item) {
   if (!item) return null;
   var d = item.discounts || {};
@@ -1409,7 +1415,7 @@ if (item.tasabosangOn&&hasTasab) {
     var grade=item.s2.grade||'A';
     var oi=item.s2.oi||0;
     var bm=item.s2.반값월||0;
-    var s2Kind=item.s2.kind==='manwon'?'manwon':'half';
+    var _s2s=s2SpOf(item.s2), s2Kind=_s2s.kind;
     var opt=SUNAP2[grade]&&SUNAP2[grade].opts[oi];
     if (opt) {
       var mc=Math.floor(opt.amt/months);
@@ -1417,12 +1423,12 @@ if (item.tasabosangOn&&hasTasab) {
       var mi=mc+mb;
       var ex=bm>0?bm+1:0; // 반값 기간 있을 때만 1개월차 포함
       var s2Amt=Math.floor((opt.amt-mc*ex)/1000)*1000;
-      var s2HalfM=bm>0?(s2Kind==='manwon'?10000:f10(normalMonthly*0.5)):0;
+      var s2HalfM=bm>0?spRate(_s2s.kind,_s2s.v,normalMonthly):0;
       var s2AfterM=f10(normalMonthly-mi);
       var s2AfterMo=months-bm;
-      var s2HalfLabel=s2Kind==='manwon'?'1만원 청구':'반값';
+      var s2HalfLabel=spLabelOf(_s2s.kind,_s2s.v);
       sunap={label:'선납2'+(bm>0?' ('+s2HalfLabel+' '+bm+'개월)':''),amt:s2Amt,월인하:mi,인하후:s2AfterM,
-             s2HalfM:s2HalfM,s2HalfMo:bm,s2AfterM:s2AfterM,s2AfterMo:s2AfterMo,s2Kind:s2Kind};
+             s2HalfM:s2HalfM,s2HalfMo:bm,s2AfterM:s2AfterM,s2AfterMo:s2AfterMo,s2Kind:s2Kind,s2Label:s2HalfLabel};
       if (bm>0) { halfMonthly=s2HalfM; hvMonths=bm; monthly=s2HalfM; }
     }
   }
@@ -1444,7 +1450,7 @@ if (item.tasabosangOn&&hasTasab) {
   }
 
   var _spo=spOf(item);
-  var spLabel=(st==='선납2'&&sunap&&sunap.s2HalfMo>0)?(sunap.s2Kind==='manwon'?'1만원 청구':'반값'):(_spo?spLabelOf(_spo.kind,_spo.v):'반값');
+  var spLabel=(st==='선납2'&&sunap&&sunap.s2HalfMo>0)?sunap.s2Label:(_spo?spLabelOf(_spo.kind,_spo.v):'반값');
   var discLabel='';
   if (isRe) {
     discLabel=reDisc==='3'?'재렌탈 -3%':reDisc==='6'?'재렌탈 -6%':'';
@@ -1466,7 +1472,7 @@ if (item.tasabosangOn&&hasTasab) {
     base:base,displayBase:displayBase,
     monthly:monthly,halfMonthly:halfMonthly,normalMonthly:normalMonthly,
     months:months,total:total,sunap:sunap,hasPromo:hasPromo,
-    hvMonths:hvMonths,spLabel:spLabel,isHanval:isHv,isManwon:!!d.만원||(sunap&&sunap.s2Kind==='manwon'&&hvMonths>0),discLabel:discLabel,
+    hvMonths:hvMonths,spLabel:spLabel,isHanval:isHv,isManwon:!!d.만원,discLabel:discLabel,
     hasBmp:hasBmp,
     bmpName:(bmpLines&&bmpLines.length?bmpLines.map(function(l){return l.name+(l.isPer&&l.cnt>1?' '+l.cnt+'개':'');}).join(', '):''),
     bmpAmt:bmpPrice,bmpCnt:bmpCnt,isBmpPer:isBmpPer,bmpLines:bmpLines,
@@ -4955,7 +4961,7 @@ function itemFacts(it){
   var d=it.discounts||{}, cash=it.구매방법==='cash';
   var sel=it.별매품선택||{};
   var bmp=Object.keys(sel).filter(function(k){return sel[k]&&sel[k].on;}).map(function(k){ return k+((sel[k].cnt>1)?'×'+sel[k].cnt:'')+(sel[k].mode==='cash'?'(일시불)':''); }).join(', ')||'없음';
-  var s2='없음'; if(it.선납==='선납2'&&it.s2){ s2='등급 '+it.s2.grade+' · 옵션 '+((it.s2.oi||0)+1)+' · '+(it.s2.kind==='manwon'?'1만원':'반값')+' '+(it.s2.반값월||0)+'개월'; }
+  var s2='없음'; if(it.선납==='선납2'&&it.s2){ s2='등급 '+it.s2.grade+' · 옵션 '+((it.s2.oi||0)+1)+' · '+spLabelOf(s2SpOf(it.s2).kind,s2SpOf(it.s2).v)+' '+(it.s2.반값월||0)+'개월'; }
   var cashDisc={none:'없음','10':'-10%','15':'-15%','1010':'-10%+10%'}[it.일시불할인||'none']||'없음';
   var rrDisc={none:'없음','3':'-3%','6':'-6%'}[it.재렌탈할인||'none']||'없음';
   var pdM=function(m){ return m?(' '+m+'개월'):' 전기간'; };
@@ -5036,7 +5042,7 @@ function benInitKind(kind){
     var sc={}, s2=null;
     cart.forEach(function(it){ var s=it.선납||'none'; if(s!=='none') sc[s]=(sc[s]||0)+1; if(!s2&&it.선납==='선납2'&&it.s2) s2=it.s2; });
     var b=benTop(sc);
-    benS.sun={type:(b==='선납2')?'선납2':'period',period:(b==='36'||b==='24'||b==='60')?b:'36',grade:s2?s2.grade:'A',oi:s2?s2.oi:0,kind:s2?s2.kind:'half',smo:s2?(s2.반값월||0):0,sel:{}};
+    benS.sun={type:(b==='선납2')?'선납2':'period',period:(b==='36'||b==='24'||b==='60')?b:'36',grade:s2?s2.grade:'A',oi:s2?s2.oi:0,kind:s2?s2SpOf(s2).kind:'pct',v:s2?s2SpOf(s2).v:50,smo:s2?(s2.반값월||0):0,sel:{}};
   } else if(kind==='disc'){
     var dc={}; cart.forEach(function(it){ var dd=benDiscOf(it); if(dd!=='none') dc[dd]=(dc[dd]||0)+1; });
     var dt=benTop(dc);
@@ -5119,7 +5125,8 @@ function benSet(kind,key,val){
   var o=benS[kind];
   if(key==='t1') val=(val===true||val==='true');
   if(key==='on') val=(val==='1'||val===true);
-  o[key]=(key==='si'||key==='oi'||key==='cnt'||key==='months'||key==='smo')?(parseInt(val)||(key==='cnt'?1:0)):(key==='value'?(parseFloat(val)||0):val);
+  o[key]=(key==='si'||key==='oi'||key==='cnt'||key==='months'||key==='smo')?(parseInt(val)||(key==='cnt'?1:0)):((key==='value'||key==='v')?(parseFloat(val)||0):val);
+  if(kind==='sun'&&key==='kind'&&SP_DEF[val]!==undefined) o.v=SP_DEF[val];
   if(kind==='per'&&key==='type'&&SP_DEF[val]!==undefined) o.value=SP_DEF[val];
   if(key==='cnt'&&o.cnt<1) o.cnt=1;
   if((key==='months'||key==='smo')&&o[key]<0) o[key]=0;
@@ -5147,6 +5154,7 @@ function benApply(kind){
   var idxs=Object.keys(o.sel).map(Number).filter(function(i){return cart[i]&&!benElig(kind,cart[i]);});
   if(!idxs.length) return;
   if(kind==='per'&&benPerErr()) return;
+  if(kind==='sun'&&benSunErr()) return;
   var flagsOff=function(it){ var d=it.discounts||{}; d.동시구매=d.결합=d.동시결합=d.페스타=d.반값=d.만원=false; it.discounts=d; };
   idxs.forEach(function(i){
     var it=cart[i];
@@ -5172,7 +5180,7 @@ function benApply(kind){
       it.지로On=!!o.on;
     } else if(o.type==='선납2'){
       it.선납='선납2'; flagsOff(it);
-      it.s2={grade:o.grade,oi:o.oi,반값월:Math.max(0,Math.min(parseInt(o.smo)||0,(it.약정년||0)*12)),kind:o.kind};
+      it.s2={grade:o.grade,oi:o.oi,반값월:Math.max(0,Math.min(parseInt(o.smo)||0,(it.약정년||0)*12)),kind:o.kind,v:o.v};
     } else {
       if(it.선납==='선납2') flagsOff(it);
       it.선납=(o.type==='period')?o.period:'none';
@@ -5225,6 +5233,34 @@ function benPerIn(key,val){
   var el=document.getElementById('benPerInfo'); if(el) el.innerHTML=benPerInfo();
   var b=document.getElementById('benApplyBtn'); if(b){ var n=Object.keys(o.sel).length; b.disabled=!n||!!benPerErr(); }
 }
+function benSunErr(){
+  var o=benS.sun, v=Number(o.v), mo=parseInt(o.smo)||0;
+  if(o.type!=='선납2'||mo<=0) return '';
+  if(o.kind==='pct'&&!(v>=1&&v<=99)) return '할인율은 1~99 사이로 입력해 주세요.';
+  if(o.kind!=='pct'&&!(v>=1)) return o.kind==='off'?'할인 금액을 입력해 주세요.':'청구 금액을 입력해 주세요.';
+  return '';
+}
+function benSunInfo(){
+  var o=benS.sun, mo=parseInt(o.smo)||0, err=benSunErr();
+  if(err) return '<span class="ben-val" style="margin:0">'+err+'</span>';
+  if(mo<=0) return '추가 할인 없이 선납2만 적용됩니다. (기간 0 = 추가 할인 없음)';
+  var pi=-1; Object.keys(o.sel).forEach(function(k){ if(pi<0&&cart[k]) pi=+k; });
+  if(pi<0) cart.forEach(function(it,i){ if(pi<0&&!benElig('sun',it)) pi=i; });
+  if(pi<0) return '추가 할인 기간: '+mo+'개월';
+  try{
+    var it=cart[pi], cl=JSON.parse(JSON.stringify(it)); delete cl._calcSnap;
+    cl.선납='선납2'; cl.discounts=Object.assign({},cl.discounts,{반값:false,만원:false}); cl.sp=null; cl.반값개월=0; cl.만원개월=0;
+    cl.s2={grade:o.grade,oi:o.oi,반값월:Math.min(mo,(it.약정년||0)*12),kind:o.kind,v:o.v};
+    var c1=calcItem(cl); if(!c1.sunap) return '추가 할인 기간: '+mo+'개월';
+    return esc(it.제품명)+' 기준 첫 '+c1.sunap.s2HalfMo+'개월 월 <b style="color:var(--brassD)">'+won(c1.sunap.s2HalfM)+'</b> · 이후 월 '+won(c1.sunap.s2AfterM);
+  }catch(e){ return '추가 할인 기간: '+mo+'개월'; }
+}
+function benSunIn(key,val){
+  var o=benS.sun; o[key]=(key==='v')?(parseFloat(val)||0):(parseInt(val)||0); if(o.smo<0) o.smo=0;
+  var el=document.getElementById('benSunInfo'); if(el) el.innerHTML=benSunInfo();
+  var b=document.getElementById('benApplyBtn'); if(b){ var n=Object.keys(o.sel).length; b.disabled=!n||!!benSunErr(); }
+}
+function benSunChip(v){ benS.sun.v=v; benRender(); }
 function benPerChip(v){ benS.per.value=v; benRender(); }
 function benCur(kind,it){
   if(kind==='kor') return (it.kors||[]).filter(function(k){return k.on;}).map(function(k){return (KORASOL[k.prod]||{}).name||k.prod;}).join(', ');
@@ -5289,9 +5325,15 @@ function benBody(kind){
     var G=SUNAP2[o.grade]||null;
     h+='<label class="ben-sub">적용할 혜택</label><select onchange="benSet(\'sun\',\'type\',this.value)">'+f([['none','미적용'],['period','선납'],['선납2','분산 선납(선납2)']]).map(function(x){return benOpt(x[0],x[1],o.type);}).join('')+'</select>';
     if(o.type==='선납2'&&G){
-      h+='<div class="ben-two"><div><label>구분</label><select onchange="benSet(\'sun\',\'grade\',this.value)">'+Object.keys(SUNAP2).map(function(k){return benOpt(k,k+'구분: '+SUNAP2[k].label,o.grade);}).join('')+'</select></div><div><label>추가 할인</label><select onchange="benSet(\'sun\',\'kind\',this.value)">'+benOpt('half','반값 (-50%)',o.kind)+benOpt('manwon','1만원 청구',o.kind)+'</select></div></div>'
+      h+='<div class="ben-two"><div><label>구분</label><select onchange="benSet(\'sun\',\'grade\',this.value)">'+Object.keys(SUNAP2).map(function(k){return benOpt(k,k+'구분: '+SUNAP2[k].label,o.grade);}).join('')+'</select></div><div><label>추가 할인 종류</label><select onchange="benSet(\'sun\',\'kind\',this.value)">'+benOpt('pct','퍼센트 할인',o.kind)+benOpt('off','금액 할인',o.kind)+benOpt('bill','금액으로 청구',o.kind)+'</select></div></div>'
         +'<label class="ben-sub">선납금</label><select onchange="benSet(\'sun\',\'oi\',this.value)">'+G.opts.map(function(x,i){return benOpt(i,won(x.amt)+' 선납 (할인 '+won(x.disc)+')',o.oi);}).join('')+'</select>'
-        +'<label class="ben-sub">'+(o.kind==='manwon'?'1만원 청구':'반값')+' 적용 기간 (개월, 0=없음)</label><input type="number" min="0" value="'+o.smo+'" onchange="benSet(\'sun\',\'smo\',this.value)">';
+        +(function(){
+          var vl={pct:'할인율 (%)',off:'할인 금액 (원/월)',bill:'월 청구 금액 (원)'}[o.kind]||'값';
+          var ch={pct:[10,20,30,50],off:[3000,5000,10000],bill:[10000,20000,30000]}[o.kind]||[];
+          return '<div class="ben-two"><div><label>'+vl+'</label><input type="number" inputmode="numeric" min="1" value="'+(o.v||'')+'" oninput="benSunIn(\'v\',this.value)"></div><div><label>적용 기간 (개월, 0=없음)</label><input type="number" inputmode="numeric" min="0" value="'+o.smo+'" oninput="benSunIn(\'smo\',this.value)"></div></div>'
+            +'<div class="ben-chips">'+ch.map(function(x){return '<button type="button" class="'+(Number(o.v)===x?'on':'')+'" onclick="benSunChip('+x+')">'+(o.kind==='pct'?x+'%':won(x))+'</button>';}).join('')+'</div>'
+            +'<p class="ben-hint" id="benSunInfo">'+benSunInfo()+'</p>';
+        })();
     }
     if(o.type==='period') h+='<label class="ben-sub">선납 종류</label><select onchange="benSet(\'sun\',\'period\',this.value)">'+[['36','36선납 (36개월치 일시납, 10% 할인)'],['24','24선납 (24개월치 일시납, 8% 할인)'],['60','60선납 (36개월 10%↓ + 24개월 8%↓)']].map(function(x){return benOpt(x[0],x[1],o.period);}).join('')+'</select>';
     if(!rel) h+='<p class="ben-hint">선납금은 할인액이 아니라 초기 납부액으로 따로 표시합니다.'+(o.type==='period'?' 코라솔 결합 제품에는 일반 선납을 적용할 수 없습니다.':'')+'</p>';
@@ -5310,7 +5352,7 @@ function benBody(kind){
   var n=Object.keys(o.sel).length;
   h+=benList(kind);
   if(rel) h+='<div class="ben-acts"><button type="button" class="ben-btn" onclick="benReset(\''+kind+'\')">초기화</button><button type="button" class="ben-btn rel" onclick="benApply(\''+kind+'\')"'+(n?'':' disabled')+'>'+(n?n+'개 제품에서 해제':'해제할 제품 선택')+'</button></div>';
-  else h+='<div class="ben-acts"><button type="button" class="ben-btn" onclick="benReset(\''+kind+'\')">초기화</button><button type="button" id="benApplyBtn" class="ben-btn pri" onclick="benApply(\''+kind+'\')"'+((n&&!(kind==='per'&&benPerErr()))?'':' disabled')+'>'+(n?n+'개 제품에 적용':'제품을 선택하세요')+'</button></div>'+(n?'':'<p class="ben-val">적용할 제품을 하나 이상 선택하세요.</p>');
+  else h+='<div class="ben-acts"><button type="button" class="ben-btn" onclick="benReset(\''+kind+'\')">초기화</button><button type="button" id="benApplyBtn" class="ben-btn pri" onclick="benApply(\''+kind+'\')"'+((n&&!(kind==='per'&&benPerErr())&&!(kind==='sun'&&benSunErr()))?'':' disabled')+'>'+(n?n+'개 제품에 적용':'제품을 선택하세요')+'</button></div>'+(n?'':'<p class="ben-val">적용할 제품을 하나 이상 선택하세요.</p>');
   return h;
 }
 function renderBenefits(pick){ benInit(pick); benRender(); }

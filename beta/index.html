@@ -1372,7 +1372,8 @@ if (item.tasabosangOn&&hasTasab) {
   if (d.동시구매) tasabBase = f10(tasabBase * 0.9);
   else if (d.결합) tasabBase = f10(tasabBase * 0.95);
   normalMonthly=tasabBase;
-  monthly=tasabBase; halfMonthly=0; hvMonths=0;
+  if (isSpecialRate) { var _spT=spOf(item)||{kind:'pct',v:50}; halfMonthly=spRate(_spT.kind,_spT.v,tasabBase); hvMonths=d.만원?(item.만원개월||0):(item.반값개월||0); monthly=halfMonthly; }
+  else { monthly=tasabBase; halfMonthly=0; hvMonths=0; }
 } else if (re1년On) {
   monthly=f10(discounted*0.8); halfMonthly=0; hvMonths=0;
 } else if (isSpecialRate) {
@@ -5110,7 +5111,6 @@ function benEligX(kind,it){
     return '';
   }
   if(it.선납==='선납2') return '분산 선납은 자체 기간 할인 사용';
-  if(it.tasabosangOn&&SP_KINDS.indexOf(t)>=0) return '타사보상과 함께 불가';
   return '';
 }
 function benElig(kind,it){
@@ -5224,7 +5224,7 @@ function benPerInfo(){
   if(pi<0) return '적용 기간: '+per;
   try{
     var it=cart[pi], cl=JSON.parse(JSON.stringify(it)); delete cl._calcSnap;
-    cl.discounts=Object.assign({},cl.discounts,{반값:true,만원:false}); cl.sp={kind:o.type,v:o.value}; cl.반값개월=Math.min(mo,(it.약정년||0)*12); cl.tasabosangOn=false;
+    cl.discounts=Object.assign({},cl.discounts,{반값:true,만원:false}); cl.sp={kind:o.type,v:o.value}; cl.반값개월=Math.min(mo,(it.약정년||0)*12);
     var c0=calcItem(it), c1=calcItem(cl), nm=c0.normalMonthly, hm=c1.halfMonthly;
     var warn=(o.type==='bill'&&hm>=nm)?' <b style="color:#B45309">· 현재 월 요금 이상이라 할인이 되지 않아요</b>':'';
     return esc(it.제품명)+' 기준 월 '+won(nm)+' → <b style="color:var(--brassD)">'+won(hm)+'</b> ('+per+')'+(mo?' · 이후 월 '+won(nm):'')+warn;

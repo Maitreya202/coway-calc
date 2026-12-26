@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>직원 화면 시안 D 혼합 (가상 데이터)</title>
+<style>
+:root{--accent:#196c85;--bg:#edf1f4;--surface:#fff;--ink:#182d3c;--muted:#607483;--line:#e0e8ee;--hero:#263d4b;--r:9px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;background:#dde4e9;color:var(--ink);font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.app{max-width:480px;margin:0 auto;background:var(--bg);min-height:100dvh;padding-bottom:110px}
+.top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;padding:12px 15px 0}
+.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-size:23px;font-weight:850;letter-spacing:-1.5px;color:var(--accent);line-height:1}
+.sub{font-size:9px;letter-spacing:1.4px;font-weight:700;color:var(--muted);margin-top:3px}
+.link{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;background:#fff}
+.link i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2ea66a;margin-right:5px}
+.tabs{display:flex;gap:18px;margin-top:6px}
+.tabs span{font-size:13px;font-weight:700;color:var(--muted);padding:9px 0;border-bottom:2px solid transparent}
+.tabs span.on{color:var(--accent);border-color:var(--accent)}
+.content{padding:14px}
+.plans{display:flex;gap:6px;margin-bottom:10px;align-items:center}
+.plans button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 15px;font-weight:700;font-size:13px}
+.plans button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.plans .cmp{margin-left:auto;border:0;background:none;color:var(--accent);padding:7px 2px}
+.hero{background:var(--hero);color:#fff;border-radius:var(--r);padding:15px 16px}
+.hero small{color:#b8d7e7;font-size:12px}
+.hero .big{font-size:30px;font-weight:850;letter-spacing:-1.2px;line-height:1.2;margin:3px 0 8px}
+.hero .big em{font-style:normal;font-size:13px;font-weight:500;letter-spacing:0}
+.hero .l{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;color:#d8e7ed}
+.hero .l b{color:#fff}
+.title{display:flex;justify-content:space-between;align-items:center;margin:20px 0 8px}
+.title h2{font-size:17px}
+.tag{font-size:11px;font-weight:700;color:var(--accent);background:#dceaf0;border-radius:6px;padding:3px 7px;margin-left:4px}
+.btn{border-radius:var(--r);font-weight:750;padding:9px 13px;font-size:13px;border:1px solid var(--line);background:#fff;color:var(--accent);white-space:nowrap}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.head{display:flex;justify-content:space-between;background:#f4f7f9;font-size:11px;font-weight:700;color:var(--muted);padding:8px 12px}
+.it{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:12px;border-top:1px solid var(--line)}
+.it input{width:19px;height:19px;flex:none}
+.it .main{flex:1;min-width:0}
+.it .r{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.it strong{font-size:15px}
+.it .p{white-space:nowrap;font-size:16px}
+.it small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.bulk{display:flex;gap:6px;padding:8px;background:var(--hero)}
+.bulk button{flex:1;border-radius:7px;background:#ffffff1f;color:#fff;font-size:11px;font-weight:700;padding:8px 2px}
+.ben{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;margin:0 16px;border-top:1px solid var(--line);width:calc(100% - 32px);text-align:left}
+.ben:first-child{border-top:0}
+.ben h3{font-size:15px}
+.ben small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.ben small.ok{color:var(--accent);font-weight:700}
+.switch{width:48px;height:27px;border-radius:30px;background:#bcc7cd;position:relative;flex:none}
+.switch:after{content:"";position:absolute;width:21px;height:21px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}
+.switch.on{background:#3f6b82}.switch.on:after{left:24px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.tile small{color:var(--muted);font-size:12px}.tile b{display:block;font-size:17px;margin-top:3px}
+.foot{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--line);padding:10px 14px max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;z-index:6}
+.foot .s{flex:1;min-width:0}.foot small{display:block;color:var(--muted);font-size:11px}.foot b{font-size:20px;color:var(--accent);white-space:nowrap}
+.dim{position:fixed;inset:0;background:#10233277;z-index:10;display:none}
+.sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:480px;max-height:88dvh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:10px 16px max(16px,env(safe-area-inset-bottom));z-index:11;display:none}
+.open{display:block}
+.grab{width:36px;height:4px;border-radius:4px;background:#c5d0da;margin:0 auto 12px}
+.label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:14px 0 6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;border:1px solid var(--line);border-radius:var(--r);padding:9px 6px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.seg button.on{border-color:var(--accent);color:var(--accent);background:#eef5f7}
+.delta{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;border-radius:6px;padding:3px 8px;background:#e7f5ec;color:#15803d}
+.delta.up{background:#fdf0e2;color:#b45309}
+.chk{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.chk input{width:19px;height:19px}
+.done{width:100%;margin-top:16px;padding:13px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:11px 16px;font-size:13px;white-space:nowrap;z-index:20;display:none}
+.note{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="dim" id="dim" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+<script>
+// 화면 모양 확인용 가상 데이터와 단순 계산. 실제 요금 정책이 아니다.
+var ITEMS=[
+ {name:'예시 얼음정수기',price:{5:35900,6:31900,7:29900},mgmt:['방문 4개월','자가관리'],term:6,m:0},
+ {name:'예시 공기청정기',price:{5:25900,6:23900,7:21900},mgmt:['자가관리','방문관리'],term:5,m:0}
+];
+function copy(o){return JSON.parse(JSON.stringify(o));}
+function newPlan(n,items){return {name:n,items:items,bundle:true,card:'',sun:0,period:false,jiro:false,kor:false};}
+var plans=[newPlan('A안',copy(ITEMS))],ap=0,select=false,sheet=null,before=0;
+function P(){return plans[ap];}
+function won(n){return Math.round(n).toLocaleString('ko-KR')+'원';}
+function termM(it){return it.term*12;}
+function rate(p,i,month){
+  var it=p.items[i];if(month>termM(it))return 0;
+  var r=it.price[it.term]+(it.m?3000:0)+(p.jiro?1000:0);
+  if(p.bundle&&p.items.length>1)r-=3000;
+  if(p.period&&month<=12)r=r/2;
+  if(p.sun)r-=Math.floor(p.sun/p.items.length/termM(it));
+  return Math.max(0,Math.floor(r));
+}
+function calc(p){
+  var max=Math.max.apply(null,p.items.map(termM)),tl=[],total=p.sun;
+  for(var m=1;m<=max;m++){
+    var t=0;p.items.forEach(function(_,i){t+=rate(p,i,m);});total+=t;
+    var last=tl[tl.length-1];
+    if(last&&last.rate===t)last.to=m;else tl.push({from:m,to:m,rate:t});
+  }
+  return {tl:tl,total:total,first:tl[0].rate,init:p.sun};
+}
+var CARDS=['','예시 제휴카드 A','예시 제휴카드 B'];
+var BEN=[
+ ['bundle','동시구매 · 결합 할인',function(p){return p.bundle&&p.items.length>1?['제품당 월 3,000원 적용 중',1]:['제품 2개 이상부터 적용',0];}],
+ ['card','제휴카드',function(p){return p.card?[p.card+' · 합계에 미반영',1]:['월 실적 충족 조건부 혜택',0];}],
+ ['sun','선납 할인',function(p){return p.sun?['선납금 '+won(p.sun),1]:['선납 · 분산 선납 설정',0];}],
+ ['period','특정 기간 할인',function(p){return p.period?['첫 12개월 50% 할인',1]:['퍼센트 · 금액 할인 · 금액으로 청구',0];}],
+ ['kor','라이프솔루션 (코라솔)',function(p){return p.kor?['연결됨',1]:['코웨이 라이프솔루션 연동',0];}],
+ ['jiro','납부 방법',function(p){return p.jiro?['지로 납부',1]:['자동납부',0];}]
+];
+function render(){
+  var p=P(),S=calc(p);
+  var h='<div class="top"><div class="between"><div><div class="logo">coway</div><div class="sub">QUOTE STUDIO</div></div><button class="link" onclick="toast(\'태블릿 연결 관리 (시안)\')"><i></i>태블릿 연결됨</button></div><div class="tabs"><span class="on">견적서</span><span>제휴카드</span><span>고객 안내문</span></div></div><div class="content">';
+  h+='<div class="plans">'+plans.map(function(x,i){return '<button class="'+(i===ap?'on':'')+'" onclick="ap='+i+';render()">'+x.name+'</button>';}).join('')+(plans.length<3?'<button onclick="clonePlan()">＋</button>':'')+(plans.length>1?'<button class="cmp" onclick="openSheet(\'compare\')">차이 비교 ›</button>':'')+'</div>';
+  h+='<div class="hero"><small>첫 달 월 렌탈료</small><div class="big">'+won(S.first)+'<em> /월</em></div>'+S.tl.map(function(s){return '<div class="l"><span>'+s.from+'~'+s.to+'개월</span><b>'+won(s.rate)+'/월</b></div>';}).join('')+'</div>';
+  h+='<div class="title"><h2>제품 목록 <span class="tag">'+p.items.length+'</span></h2><div><button class="btn" onclick="select=!select;render()">'+(select?'선택 해제':'선택')+'</button> <button class="btn primary" onclick="addItem()">＋ 추가</button></div></div>';
+  h+='<div class="box">'+(select?'<div class="bulk"><button>✎ 일괄변경</button><button>⧉ 복사</button><button>📌 견적담기</button><button>📄 견적서</button></div>':'')+'<div class="head"><span>제품 / 관리 / 약정</span><span>월 렌탈료</span></div>';
+  h+=p.items.map(function(it,i){return '<div class="it" onclick="openSheet('+i+')">'+(select?'<input type="checkbox" onclick="event.stopPropagation()">':'')+'<div class="main"><div class="r"><strong>'+it.name+'</strong><strong class="p">'+won(rate(p,i,1))+'/월 ›</strong></div><small>'+it.mgmt[it.m]+' · '+it.term+'년'+(p.bundle&&p.items.length>1?' · 동시구매':'')+(p.period?' · 반값 12개월':'')+'</small></div></div>';}).join('')+'</div>';
+  h+='<div class="title"><h2>혜택 설계</h2></div><div class="box">'+BEN.map(function(b){
+    var s=b[2](p),right=b[0]==='bundle'?'<span class="switch '+(p.bundle?'on':'')+'"></span>':'<span class="btn">'+(s[1]?'변경':'선택')+' ›</span>';
+    return '<button class="ben" onclick="'+(b[0]==='bundle'?'P().bundle=!P().bundle;render()':'openSheet(\''+b[0]+'\')')+'"><span><h3>'+b[1]+'</h3><small class="'+(s[1]?'ok':'')+'">'+s[0]+'</small></span>'+right+'</button>';
+  }).join('')+'</div>';
+  h+='<div class="tiles"><div class="tile"><small>약정 전체 금액</small><b>'+won(S.total)+'</b></div><div class="tile"><small>초기 납부액</small><b>'+won(S.init)+'</b></div></div><p class="note">시안용 가상 금액입니다.</p></div>';
+  h+='<div class="foot"><div class="s"><small>'+p.name+' · 첫 달</small><b>'+won(S.first)+'/월</b></div><button class="btn" onclick="toast(\''+p.name+'을 태블릿에 보냈습니다 (시안)\')">고객 화면에 보내기</button><button class="btn primary" onclick="toast(\'견적서 화면 (시안)\')">견적서</button></div>';
+  document.getElementById('app').innerHTML=h;
+  if(sheet!==null)drawSheet();
+}
+function seg(labels,cur,fn){return '<div class="seg">'+labels.map(function(l,i){return '<button class="'+(i===cur?'on':'')+'" onclick="'+fn+'('+i+')">'+l+'</button>';}).join('')+'</div>';}
+function setTerm(i){P().items[sheet].term=[5,6,7][i];render();}
+function setMgmt(i){P().items[sheet].m=i;render();}
+function setCard(i){P().card=CARDS[i];render();}
+function setSun(i){P().sun=[0,300000,600000][i];render();}
+function setPeriod(i){P().period=!!i;render();}
+function setKor(i){P().kor=!!i;render();}
+function setJiro(i){P().jiro=!!i;render();}
+function drawSheet(){
+  var p=P(),h='<div class="grab"></div>';
+  if(typeof sheet==='number'){
+    var it=p.items[sheet],now=rate(p,sheet,1),d=now-before;
+    h+='<div class="between"><h2>'+it.name+'</h2><h2>'+won(now)+'/월</h2></div>'+(d?'<span class="delta '+(d>0?'up':'')+'">현재 입력 대비 '+(d>0?'+':'−')+won(Math.abs(d))+'</span>':'');
+    h+='<span class="label">약정 기간</span>'+seg(['5년','6년','7년'],[5,6,7].indexOf(it.term),'setTerm');
+    h+='<span class="label">관리 방법</span>'+seg(it.mgmt,it.m,'setMgmt');
+    h+='<button class="btn done" onclick="removeItem()">이 제품 삭제</button>';
+  }else if(sheet==='compare'){
+    h+='<h2>견적안 비교</h2>'+plans.map(function(x){var S=calc(x);return '<div class="chk between"><b>'+x.name+'</b><span>첫 달 '+won(S.first)+' · 총 '+won(S.total)+'</span></div>';}).join('');
+  }else{
+    var t=BEN.filter(function(b){return b[0]===sheet;})[0][1];
+    h+='<h2>'+t+'</h2><span class="label">적용 조건</span>';
+    if(sheet==='card')h+=seg(['미적용','카드 A','카드 B'],CARDS.indexOf(p.card),'setCard');
+    if(sheet==='sun')h+=seg(['미적용','30만원','60만원'],[0,300000,600000].indexOf(p.sun),'setSun');
+    if(sheet==='period')h+=seg(['미적용','12개월 50%'],p.period?1:0,'setPeriod');
+    if(sheet==='kor')h+=seg(['미적용','연결'],p.kor?1:0,'setKor');
+    if(sheet==='jiro')h+=seg(['자동납부','지로 납부'],p.jiro?1:0,'setJiro');
+    if(sheet!=='card')h+='<span class="label">적용할 제품</span>'+p.items.map(function(x){return '<label class="chk"><input type="checkbox" checked>'+x.name+'</label>';}).join('');
+  }
+  h+='<button class="btn primary done" onclick="closeSheet()">적용 완료</button>';
+  document.getElementById('sheet').innerHTML=h;
+}
+function openSheet(k){sheet=k;if(typeof k==='number')before=rate(P(),k,1);document.getElementById('dim').classList.add('open');document.getElementById('sheet').classList.add('open');drawSheet();}
+function closeSheet(){sheet=null;document.getElementById('dim').classList.remove('open');document.getElementById('sheet').classList.remove('open');}
+function removeItem(){if(P().items.length<2){toast('마지막 제품은 남겨 둡니다 (시안)');return;}var i=sheet;closeSheet();P().items.splice(i,1);render();}
+function addItem(){var x=copy(ITEMS[P().items.length%2]);P().items.push(x);render();}
+function clonePlan(){var x=copy(P());x.name=['A안','B안','C안'][plans.length];plans.push(x);ap=plans.length-1;render();}
+var tt;function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(function(){t.style.display='none';},1800);}
+render();
+</script>
+</body>
+</html>

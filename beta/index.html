@@ -677,6 +677,57 @@ em.sd.up { color:#B45309; }
 .cmp-item .px { font-size:12px; margin-top:6px; padding-top:6px; border-top:1px dashed var(--line); display:flex; justify-content:space-between; }
 details.cmp-same summary { font-size:13px; font-weight:700; color:var(--brassD); padding:8px 2px; cursor:pointer; }
 </style>
+<style id="themeC">
+/* ===== 베타 테마 C: 코웨이 블루 + 입체 (themeB 위에 덮어씀, 견적서 출력물에는 영향 없음) ===== */
+:root { --navy:#0077ad; --navy2:#00679b; --brass:#00a8e3; --brassF:#0086be; --brassL:#dff4fd; --brassD:#0077ad; --paper:#edf1f4; --line:#e0e8ee; --ink:#182d3c; --sub:#607483; }
+.qd-head { background:linear-gradient(180deg,#fff,#f4f7f9) !important; color:var(--ink); box-shadow:0 4px 14px #1a35481c; letter-spacing:0; position:relative; z-index:2; }
+.qd-head .in { gap:8px; }
+.qd-brand { display:flex; align-items:center; gap:7px; min-width:0; }
+.qd-brand .ico { width:46px; height:46px; margin:-7px; filter:drop-shadow(0 3px 4px #00507840); }
+.qd-brand .wm{display:inline-block;flex:none;width:92px;height:22px;background:url(../assets/coway_wordmark.png) no-repeat -86px -17px/264px 54px}
+.cmp-prev .r.now { background:var(--brassL); }
+.qd-brand b { font-size:14px; letter-spacing:1.5px; color:#607483; }
+.qd-head small { color:var(--sub); white-space:nowrap; }
+.qd-head .sec { color:var(--brassD); }
+.main-tabbar button { background:linear-gradient(180deg,#fff,#e9eff3) !important; color:var(--sub) !important; box-shadow:0 3px 0 #bccad4,0 5px 9px #1a354826; }
+.main-tabbar button.on { background:linear-gradient(180deg,#00a8e3,#0086be) !important; color:#fff !important; box-shadow:0 3px 0 #005f8a,0 6px 11px #00a8e355; }
+#tabPanelEstimate { background:var(--paper) !important; }
+.bar { background:transparent; border-bottom:0; }
+.qd-btn { border-color:#d5dfe6; background:linear-gradient(180deg,#fff,#e9eff3); box-shadow:0 3px 0 #bccad4,0 5px 9px #1a354820; border-radius:9px; }
+.qd-btn:active, .main-tabbar button:active, .studio-ben button:active .go { transform:translateY(3px); box-shadow:0 1px 3px #1a354826; }
+.qd-btn.primary, .qd-btn[aria-pressed="true"] { color:#fff; border-color:#0083b8; background:linear-gradient(180deg,#00a8e3,#0086be); box-shadow:0 3px 0 #005f8a,0 6px 11px #00a8e355; }
+.qd-btn.danger:disabled { box-shadow:none; }
+.cart-list { margin:0 12px; border:1px solid #fff; border-radius:16px; overflow:hidden; box-shadow:0 1px 0 #cbd6de,0 4px 0 -1px #d6dfe6,0 14px 24px -8px #1a354840; }
+.studio-hero { margin:4px 16px 16px; padding:15px 16px; border-radius:18px; color:#fff; background:radial-gradient(120% 90% at 15% 0%,#00a8e3 0,#008ac6 45%,#00679b 100%); box-shadow:0 6px 0 #005078,0 20px 30px -8px #00507880,inset 0 1px 0 #ffffff55; }
+.studio-hero small { font-size:12px; color:#e6f7fe; }
+.studio-hero .big { font-size:30px; font-weight:800; line-height:1.25; margin:2px 0 8px; text-shadow:0 2px 0 #005078; }
+.studio-hero .big em { font-style:normal; font-size:13px; font-weight:500; }
+.studio-hero .l { display:flex; justify-content:space-between; gap:8px; font-size:13px; padding:2px 0; font-variant-numeric:tabular-nums; }
+.studio-ben { padding:20px 12px 4px; }
+.studio-ben h2 { font-size:17px; margin:0 4px 9px; color:var(--ink); }
+.studio-ben .box { background:linear-gradient(180deg,#fff,#f8fafb); border:1px solid #fff; border-radius:16px; box-shadow:0 1px 0 #cbd6de,0 4px 0 -1px #d6dfe6,0 14px 24px -8px #1a354840; padding:0 16px; }
+.studio-ben button { display:flex; width:100%; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; border:0; border-top:1px solid var(--line); background:none; font:inherit; color:var(--ink); text-align:left; cursor:pointer; }
+.studio-ben button:first-child { border-top:0; }
+.studio-ben .t { min-width:0; }
+.studio-ben .t b { display:block; font-size:15px; }
+.studio-ben .t small { display:block; font-size:12px; color:var(--sub); margin-top:3px; }
+.studio-ben .t small.ok { color:var(--brassD); font-weight:700; }
+.studio-ben .go { flex:none; font-size:13px; font-weight:800; color:var(--brassD); border:1px solid #d5dfe6; border-radius:9px; padding:9px 13px; background:linear-gradient(180deg,#fff,#e9eff3); box-shadow:0 3px 0 #bccad4,0 5px 9px #1a354820; }
+.qd-foot { background:transparent; }
+.qd-foot .actions .qd-btn { min-height:48px; }
+.dsheet-foot button, .ben-bar button, .bbar button { background:linear-gradient(180deg,#00a8e3,#0086be) !important; box-shadow:0 3px 0 #005f8a,0 6px 11px #00a8e355; }
+.dsheet-foot button.ghost { background:linear-gradient(180deg,#fff,#e9eff3) !important; box-shadow:0 3px 0 #bccad4; }
+.dsheet-grab { background:#c5d0da; }
+.pill { box-shadow:0 2px 0 #cbd6de; }
+.pill.active { background:linear-gradient(180deg,#00a8e3,#0086be); border-color:#0083b8; color:#fff; box-shadow:inset 0 2px 5px #005f8a88; }
+.ben-card, .cmp-card, .cmp-item { border-color:#fff; box-shadow:0 1px 0 #cbd6de,0 8px 16px -8px #1a354840; }
+.ben-card.open { border-color:var(--brass); }
+.cmp-hl { background:radial-gradient(120% 90% at 15% 0%,#00a8e3 0,#008ac6 45%,#00679b 100%); }
+.cmp-head button, .cmp-hl .zero, .sum3 b { color:#e6f7fe; }
+.s2-box select, .s2-inline input[type=number], [style*="#bfdbfe"], [style*="#93c5fd"] { border-color:#bfe6f8 !important; }
+.plan-chip.add { border-color:#bfe6f8; }
+#loadingScreen img { width:200px; }
+</style>
 </head>
 <body>
 
@@ -705,9 +756,9 @@ details.cmp-same summary { font-size:13px; font-weight:700; color:var(--brassD);
       </div>
     </div>
   </div>
-  <header class="qd-head"><div class="in"><span>QUOTE DESK<span class="sec" id="bhSec"></span></span><small>업무용 / 모바일</small></div></header>
+  <header class="qd-head"><div class="in"><span class="qd-brand"><img class="ico" src="../assets/gallery_icon.png" alt=""><span class="wm" role="img" aria-label="coway"></span><b>GALLERY</b><span class="sec" id="bhSec"></span></span><small>업무용 / 모바일</small></div></header>
   <div class="main-tabbar" style="max-width:480px;margin:0 auto;padding:max(14px, env(safe-area-inset-top)) 16px 0;display:flex;gap:6px">
-    <button type="button" id="mtabEstimate" onclick="switchMainTab('estimate')" style="flex:1;border:none;padding:11px 4px;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;background:#2563eb;color:#fff">📄 견적서</button>
+    <button type="button" id="mtabEstimate" class="on" onclick="switchMainTab('estimate')" style="flex:1;border:none;padding:11px 4px;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;background:#2563eb;color:#fff">📄 견적서</button>
     <button type="button" id="mtabCard" onclick="switchMainTab('card')" style="flex:1;border:none;padding:11px 4px;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;background:#f1f5f9;color:#64748b">💳 제휴카드</button>
     <button type="button" id="mtabNotice" onclick="switchMainTab('notice')" style="flex:1;border:none;padding:11px 4px;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;background:#f1f5f9;color:#64748b">📢 고객 안내문</button>
   </div>
@@ -771,6 +822,7 @@ details.cmp-same summary { font-size:13px; font-weight:700; color:var(--brassD);
       </div>
     </div>
     <div id="planBar" style="display:none"></div>
+    <div id="studioHero" style="display:none"></div>
     <div id="masterCheckBar" class="bar row" style="display:none">
       <span id="masterChkTitle"></span>
       <span style="display:flex;gap:6px;flex-shrink:0"><button type="button" id="selModeBtn" class="qd-btn" onclick="toggleSelectMode()">선택</button><button type="button" id="benBtn" class="qd-btn" onclick="openBenefitsFromBar()">조건</button><button type="button" class="qd-btn primary" onclick="switchMainTab('estimate');openSearchModal()">＋ 상품 추가</button></span>
@@ -783,6 +835,7 @@ details.cmp-same summary { font-size:13px; font-weight:700; color:var(--brassD);
     <div id="cartArea"></div>
     <div id="actionBtns" style="display:none"></div>
     <button id="updateBtn" onclick="openUpdateConfirm()" style="display:none;width:100%;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:10px;font-size:12px;font-weight:600;color:#64748b;cursor:pointer;font-family:inherit;margin-top:6px">🔄 데이터 업데이트</button>
+    <div id="studioBen" style="display:none"></div>
     <div id="totalBar" style="display:none"></div>
     <div id="quoteBasketBar" style="display:none;flex-direction:column;background:#ECFDF5;border:1.5px solid #86EFAC;border-radius:10px;padding:10px 14px;margin-bottom:8px">
       <div style="display:flex;align-items:center;justify-content:space-between">
@@ -4460,6 +4513,7 @@ function switchMainTab(tab){
     var panel=document.getElementById(panels[key]);
     var btn=document.getElementById(btns[key]);
     var active = key===tab;
+    btn.classList.toggle('on', active);
     panel.style.display = active ? 'block' : 'none';
     btn.style.background = active ? '#2563eb' : '#f1f5f9';
     btn.style.color = active ? '#fff' : '#64748b';
@@ -5583,4 +5637,33 @@ function renderCompare(){
 
 </script>
 
+<script>
+/* ===== 베타 테마 C: 월 요금 요약 · 혜택 설계 카드 (표시 전용, 금액은 calcTotals 결과를 그대로 사용) ===== */
+function renderStudioHero(){
+  var el=document.getElementById('studioHero'); if(!el) return;
+  var tl=cart.length?calcTotals().timeline:[];
+  if(!tl.length){ el.style.display='none'; return; }
+  el.innerHTML='<div class="studio-hero"><small>첫 달 월 렌탈료</small><div class="big">'+won(tl[0].total)+'<em> /월</em></div>'
+    +(tl.length>1?tl.map(function(s){ return '<div class="l"><span>'+tlLabel(s)+'</span><b>'+won(s.total)+'/월</b></div>'; }).join(''):'')+'</div>';
+  el.style.display='block';
+}
+function renderStudioBen(){
+  var el=document.getElementById('studioBen'); if(!el) return;
+  if(!cart.length){ el.style.display='none'; return; }
+  el.innerHTML='<div class="studio-ben"><h2>혜택 설계</h2><div class="box">'+BEN_KEYS.map(function(k){
+    var on=benStatus(k).c==='ok';
+    return '<button type="button" onclick="openStudioBen(\''+k+'\')"><span class="t"><b>'+BEN_DEF[k].t+'</b><small class="'+(on?'ok':'')+'">'+esc(benSummaryLine(k))+'</small></span><span class="go">'+(on?'변경':'선택')+' ›</span></button>';
+  }).join('')+'</div></div>';
+  el.style.display='block';
+}
+function openStudioBen(kind){
+  openBenefitsFromBar();
+  if(benS.open!==kind) benOpen(kind);
+}
+(function(){
+  var total=updateTotalBar, row=updateBenRow;
+  updateTotalBar=function(){ total.apply(this,arguments); renderStudioHero(); renderStudioBen(); };
+  updateBenRow=function(){ row.apply(this,arguments); renderStudioBen(); };
+})();
+</script>
 </html>

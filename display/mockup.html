@@ -11,7 +11,10 @@
 body{font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;background:var(--paper);color:var(--ink);height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;font-variant-numeric:tabular-nums}
 button{font-family:inherit;cursor:pointer}
 header{background:var(--accent);color:#fff;padding:14px 28px;display:flex;justify-content:space-between;align-items:center;flex:none}
-header b{font-size:19px;letter-spacing:1px}
+header b{font-size:18px;letter-spacing:2px}
+.brand{display:flex;align-items:center;gap:9px}.brand img{width:48px;height:48px;margin:-10px -6px}
+.wm{display:inline-block;flex:none;width:92px;height:22px;background:url(../assets/coway_wordmark.png) no-repeat -86px -17px/264px 54px}
+header .wm{filter:brightness(0) invert(1)}
 header span{font-size:13px;color:#eefaff}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ADE80;margin-right:6px}
 .dot.off{background:#F59E0B}
@@ -88,7 +91,7 @@ header b{text-shadow:0 2px 4px #00507888}
 </style>
 </head>
 <body>
-<header><b>COWAY GALLERY</b><span id="status"></span></header>
+<header><div class="brand"><img src="../assets/gallery_icon.png" alt=""><span class="wm" role="img" aria-label="coway"></span><b>GALLERY</b></div><span id="status"></span></header>
 <main id="main"></main>
 <div class="demo">시안 전환 (가상 금액) <span id="btns"></span></div>
 <div class="toast" id="toast">담당자에게 설명 요청을 보냈습니다</div>

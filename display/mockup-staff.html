@@ -13,6 +13,8 @@ button,select{font:inherit;color:inherit;cursor:pointer;border:0;background:none
 .top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;padding:12px 15px 0}
 .between{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .logo{font-size:23px;font-weight:850;letter-spacing:-1.5px;color:var(--blue);line-height:1}
+.brand{display:flex;align-items:center;gap:7px}.brand img{width:46px;height:46px;margin:-7px}.brand b{font-size:14px;letter-spacing:1.5px;color:var(--muted)}
+.wm{display:inline-block;flex:none;width:92px;height:22px;background:url(../assets/coway_wordmark.png) no-repeat -86px -17px/264px 54px}
 .sub{font-size:9px;letter-spacing:1.4px;font-weight:700;color:var(--muted);margin-top:3px}
 .link{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;background:#fff}
 .link i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2ea66a;margin-right:5px}
@@ -149,7 +151,7 @@ var BEN=[
 ];
 function render(){
   var p=P(),S=calc(p);
-  var h='<div class="top"><div class="between"><div><div class="logo">coway</div><div class="sub">QUOTE STUDIO</div></div><button class="link" style="margin-left:auto" onclick="document.body.classList.toggle(\'d3\');render()">'+(document.body.classList.contains('d3')?'평면 보기':'입체 보기')+'</button><button class="link" onclick="toast(\'태블릿 연결 관리 (시안)\')"><i></i>태블릿 연결됨</button></div><div class="tabs"><span class="on">견적서</span><span>제휴카드</span><span>고객 안내문</span></div></div><div class="content">';
+  var h='<div class="top"><div class="between"><div class="brand"><img src="../assets/gallery_icon.png" alt=""><span class="wm" role="img" aria-label="coway"></span><b>GALLERY</b></div><button class="link" style="margin-left:auto" onclick="document.body.classList.toggle(\'d3\');render()">'+(document.body.classList.contains('d3')?'평면 보기':'입체 보기')+'</button><button class="link" onclick="toast(\'태블릿 연결 관리 (시안)\')"><i></i>태블릿 연결됨</button></div><div class="tabs"><span class="on">견적서</span><span>제휴카드</span><span>고객 안내문</span></div></div><div class="content">';
   h+='<div class="plans">'+plans.map(function(x,i){return '<button class="'+(i===ap?'on':'')+'" onclick="ap='+i+';render()">'+x.name+'</button>';}).join('')+(plans.length<3?'<button onclick="clonePlan()">＋</button>':'')+(plans.length>1?'<button class="cmp" onclick="openSheet(\'compare\')">차이 비교 ›</button>':'')+'</div>';
   h+='<div class="hero"><small>첫 달 월 렌탈료</small><div class="big">'+won(S.first)+'<em> /월</em></div>'+S.tl.map(function(s){return '<div class="l"><span>'+s.from+'~'+s.to+'개월</span><b>'+won(s.rate)+'/월</b></div>';}).join('')+'</div>';
   h+='<div class="title"><h2>제품 목록 <span class="tag">'+p.items.length+'</span></h2><div><button class="btn" onclick="select=!select;render()">'+(select?'선택 해제':'선택')+'</button> <button class="btn primary" onclick="addItem()">＋ 추가</button></div></div>';

@@ -683,10 +683,8 @@ details.cmp-same summary { font-size:13px; font-weight:700; color:var(--brassD);
 .qd-head { background:linear-gradient(180deg,#fff,#f4f7f9) !important; color:var(--ink); box-shadow:0 4px 14px #1a35481c; letter-spacing:0; position:relative; z-index:2; }
 .qd-head .in { gap:8px; }
 .qd-brand { display:flex; align-items:center; gap:7px; min-width:0; }
-.qd-brand .ico { width:46px; height:46px; margin:-7px; filter:drop-shadow(0 3px 4px #00507840); }
-.qd-brand .wm{display:inline-block;flex:none;width:92px;height:22px;background:url(../assets/coway_wordmark.png) no-repeat -86px -17px/264px 54px}
+.qd-brand .glogo { height:44px; width:auto; display:block; }
 .cmp-prev .r.now { background:var(--brassL); }
-.qd-brand b { font-size:14px; letter-spacing:1.5px; color:#607483; }
 .qd-head small { color:var(--sub); white-space:nowrap; }
 .qd-head .sec { color:var(--brassD); }
 .main-tabbar button { background:linear-gradient(180deg,#fff,#e9eff3) !important; color:var(--sub) !important; box-shadow:0 3px 0 #bccad4,0 5px 9px #1a354826; }
@@ -756,7 +754,7 @@ details.cmp-same summary { font-size:13px; font-weight:700; color:var(--brassD);
       </div>
     </div>
   </div>
-  <header class="qd-head"><div class="in"><span class="qd-brand"><img class="ico" src="../assets/gallery_icon.png" alt=""><span class="wm" role="img" aria-label="coway"></span><b>GALLERY</b><span class="sec" id="bhSec"></span></span><small>업무용 / 모바일</small></div></header>
+  <header class="qd-head"><div class="in"><span class="qd-brand"><img class="glogo" src="../assets/coway_gallery_logo.png" alt="coway gallery"><span class="sec" id="bhSec"></span></span><small>업무용 / 모바일</small></div></header>
   <div class="main-tabbar" style="max-width:480px;margin:0 auto;padding:max(14px, env(safe-area-inset-top)) 16px 0;display:flex;gap:6px">
     <button type="button" id="mtabEstimate" class="on" onclick="switchMainTab('estimate')" style="flex:1;border:none;padding:11px 4px;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;background:#2563eb;color:#fff">📄 견적서</button>
     <button type="button" id="mtabCard" onclick="switchMainTab('card')" style="flex:1;border:none;padding:11px 4px;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;background:#f1f5f9;color:#64748b">💳 제휴카드</button>

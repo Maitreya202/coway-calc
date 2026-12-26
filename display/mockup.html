@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10223A">
+<title>고객 화면 시안 (가상 데이터)</title>
+<style>
+:root{--navy:#10223A;--navy2:#1E3452;--brass:#A8843F;--brassF:#8F6D2B;--brassL:#F3EAD6;--brassD:#6E5420;--paper:#F6F4EF;--line:#E6E0D2;--ink:#14202F;--sub:#6B7281}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;background:var(--paper);color:var(--ink);height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;font-variant-numeric:tabular-nums}
+button{font-family:inherit;cursor:pointer}
+header{background:var(--navy);color:#fff;padding:14px 28px;display:flex;justify-content:space-between;align-items:center;flex:none}
+header b{font-size:19px;letter-spacing:1px}
+header span{font-size:13px;color:#C9D3E0}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ADE80;margin-right:6px}
+.dot.off{background:#F59E0B}
+main{flex:1;min-height:0;overflow:auto}
+
+.center{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:16px}
+.center h1{font-size:34px;color:var(--navy)}
+.center p{color:var(--sub);font-size:17px;line-height:1.7}
+.code{display:flex;gap:10px;margin-top:8px}
+.code i{font-style:normal;width:56px;height:70px;background:#fff;border:1.5px solid var(--line);border-radius:12px;display:grid;place-items:center;font-size:34px;font-weight:800;color:var(--navy)}
+.qr{width:148px;height:148px;border:2px dashed var(--brass);border-radius:14px;display:grid;place-items:center;color:var(--brassD);font-size:13px}
+
+.quote{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;padding:22px 28px;height:100%}
+.quote>section{overflow:auto;min-height:0}
+h2{font-size:15px;color:var(--sub);margin-bottom:10px}
+.item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:12px;display:flex;gap:16px;align-items:center}
+.item .body{flex:1;min-width:0}
+.item h3{font-size:21px;color:var(--navy)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:13px;background:var(--brassL);color:var(--brassD);border-radius:6px;padding:3px 9px;font-weight:700}
+.ask{margin-top:12px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:700;color:var(--brassD);min-height:40px}
+.price{text-align:right;white-space:nowrap}
+.price small{display:block;font-size:12px;color:var(--sub)}
+.price b{font-size:26px;color:var(--navy)}
+.sum{background:var(--navy);color:#fff;border-radius:18px;padding:24px 26px}
+.sum .lbl{font-size:15px;color:#D9BC7C;font-weight:700}
+.sum .big{font-size:52px;font-weight:800;line-height:1.2;letter-spacing:-1px}
+.sum .big small{font-size:18px;font-weight:500;letter-spacing:0}
+.tl{margin-top:16px;border-top:1px solid #ffffff2b;padding-top:6px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;font-size:16px}
+.tl .row span{color:#C9D3E0}
+.cost{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 20px;margin-top:12px}
+.cost .row+.row{border-top:1px solid #F1EDE3}
+.cost .row span{color:var(--sub)}
+.note{font-size:12px;color:var(--sub);line-height:1.7;margin-top:12px}
+
+.compare{padding:22px 28px;display:grid;gap:16px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:start}
+.plan{background:#fff;border:1.5px solid var(--line);border-radius:18px;overflow:hidden}
+.plan .top{background:var(--navy);color:#fff;padding:18px 20px}
+.plan .top span{color:#D9BC7C;font-weight:700;font-size:15px}
+.plan .top b{display:block;font-size:36px}
+.plan .top b small{font-size:15px;font-weight:500}
+.plan .in{padding:8px 20px 16px}
+.plan h4{font-size:12px;color:var(--sub);margin:12px 0 2px}
+.plan .row{font-size:14px;padding:6px 0;border-bottom:1px solid #F1EDE3}
+
+.demo{flex:none;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px;background:#e9e5da;border-top:1px dashed var(--brass);font-size:12px;color:var(--sub)}
+.demo button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 14px;font-size:12px;min-height:32px}
+.demo button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.toast{position:fixed;left:50%;bottom:66px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:13px 20px;border-radius:12px;font-size:15px;white-space:nowrap;display:none}
+
+@media (orientation:portrait),(max-width:800px){
+  .quote{grid-template-columns:1fr;height:auto}
+  .quote>section{overflow:visible}
+  .quote>section.total{order:-1}
+  .compare{grid-auto-flow:row;grid-auto-columns:auto}
+}
+</style>
+</head>
+<body>
+<header><b>COWAY GALLERY</b><span id="status"></span></header>
+<main id="main"></main>
+<div class="demo">시안 전환 (가상 금액) <span id="btns"></span></div>
+<div class="toast" id="toast">담당자에게 설명 요청을 보냈습니다</div>
+<script>
+// 시안용 가상 데이터. 실제 화면에서는 폰이 계산해 보낸 결과를 그대로 표시한다.
+var water6={name:'예시 얼음정수기',tags:['방문관리 4개월','6년 약정','결합 할인'],seg:[[1,12,19900],[13,72,31900]]};
+var water7={name:'예시 얼음정수기',tags:['방문관리 4개월','7년 약정','결합 할인'],seg:[[1,12,17900],[13,84,27900]]};
+var air={name:'예시 공기청정기',tags:['자가관리','5년 약정','결합 할인'],seg:[[1,60,22900]]};
+var bidet={name:'예시 비데',tags:['자가관리','5년 약정'],seg:[[1,60,15900]]};
+var plans=[{name:'A안',items:[water6,air]},{name:'B안',items:[water7,air]},{name:'C안',items:[water7,air,bidet]}];
+
+function won(n){return n.toLocaleString('ko-KR')+'원';}
+function rateAt(it,m){var s=it.seg.filter(function(s){return m>=s[0]&&m<=s[1];})[0];return s?s[2]:0;}
+function stats(items){
+  var ends=[];items.forEach(function(it){it.seg.forEach(function(s){if(ends.indexOf(s[1])<0)ends.push(s[1]);});});
+  ends.sort(function(a,b){return a-b;});
+  var from=1,tl=[],total=0;
+  ends.forEach(function(to){
+    var r=items.reduce(function(a,it){return a+rateAt(it,from);},0);
+    tl.push({from:from,to:to,rate:r});total+=r*(to-from+1);from=to+1;
+  });
+  return {tl:tl,total:total,first:tl[0].rate};
+}
+function tlRows(tl){return tl.map(function(s){return '<div class="row"><span>'+s.from+'~'+s.to+'개월</span><b>'+won(s.rate)+'/월</b></div>';}).join('');}
+
+var views={
+  idle:function(){return '<div class="center"><h1>상담을 준비하고 있습니다</h1><p>담당자 휴대폰에서 QR을 찍거나 코드를 입력하면 연결됩니다.</p><div class="qr">QR 자리</div><div class="code">'+'482913'.split('').map(function(d){return '<i>'+d+'</i>';}).join('')+'</div></div>';},
+  quote:function(){
+    var p=plans[0],S=stats(p.items);
+    return '<div class="quote"><section><h2>선택하신 제품 '+p.items.length+'개</h2>'+p.items.map(function(it){
+      return '<div class="item"><div class="body"><h3>'+it.name+'</h3><div class="tags">'+it.tags.map(function(t){return '<span class="tag">'+t+'</span>';}).join('')+'</div><button class="ask" onclick="ask()">자세히 설명 듣기</button></div><div class="price"><small>첫 달</small><b>'+won(it.seg[0][2])+'</b></div></div>';
+    }).join('')+'</section><section class="total"><div class="sum"><div class="lbl">첫 달 월 렌탈료</div><div class="big">'+won(S.first)+'<small> /월</small></div><div class="tl">'+tlRows(S.tl)+'</div></div><div class="cost"><div class="row"><span>초기 비용</span><b>'+won(0)+'</b></div><div class="row"><span>약정 전체 금액</span><b>'+won(S.total)+'</b></div></div><p class="note">상담용 견적이며 실제 계약 조건은 주문 시점의 정책에 따라 달라질 수 있습니다.</p></section></div>';
+  },
+  compare:function(){
+    return '<div class="compare">'+plans.map(function(p){
+      var S=stats(p.items);
+      return '<div class="plan"><div class="top"><span>'+p.name+'</span><b>'+won(S.first)+'<small> /월</small></b></div><div class="in"><h4>제품</h4>'+p.items.map(function(it){return '<div class="row"><span>'+it.name+'</span><span>'+it.tags[1]+'</span></div>';}).join('')+'<h4>기간별 월 렌탈료</h4>'+tlRows(S.tl)+'<h4>약정 전체 금액</h4><div class="row"><span>합계</span><b>'+won(S.total)+'</b></div></div></div>';
+    }).join('')+'</div>';
+  },
+  lost:function(){return '<div class="center"><h1>연결이 잠시 끊겼습니다</h1><p>견적 내용은 화면에서 숨겼습니다.<br>다시 연결되면 마지막으로 보낸 화면이 표시됩니다.</p></div>';}
+};
+var NAMES={idle:'대기',quote:'견적',compare:'비교',lost:'끊김'};
+var mode='quote';
+function show(m){
+  mode=views[m]?m:'quote';
+  document.getElementById('main').innerHTML=views[mode]();
+  document.getElementById('main').scrollTop=0;
+  document.getElementById('status').innerHTML=mode==='lost'?'<i class="dot off"></i>재연결 중':mode==='idle'?'<i class="dot off"></i>연결 대기':'<i class="dot"></i>담당자와 연결됨';
+  document.getElementById('btns').innerHTML=Object.keys(NAMES).map(function(k){return '<button class="'+(k===mode?'on':'')+'" onclick="show(\''+k+'\')">'+NAMES[k]+'</button>';}).join(' ');
+}
+var toastT;
+function ask(){var t=document.getElementById('toast');t.style.display='block';clearTimeout(toastT);toastT=setTimeout(function(){t.style.display='none';},2000);}
+show(location.hash.slice(1));
+</script>
+</body>
+</html>

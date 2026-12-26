@@ -74,9 +74,37 @@ button,select{font:inherit;color:inherit;cursor:pointer;border:0;background:none
 .done{width:100%;margin-top:16px;padding:13px}
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:11px 16px;font-size:13px;white-space:nowrap;z-index:20;display:none}
 .note{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.6}
+
+/* ===== 입체 스타일: body.d3 일 때만 적용 ===== */
+.d3{background:#cfd9e1}
+.d3 .app{background:linear-gradient(180deg,#f2f5f8 0,#e3e9ee 100%)}
+.d3 .top{background:linear-gradient(180deg,#fff,#f4f7f9);border-bottom:0;box-shadow:0 4px 14px #1a35481c}
+.d3 .logo{text-shadow:0 1px 0 #fff,0 3px 5px #196c8540}
+/* 떠 있는 카드 */
+.d3 .box,.d3 .tile{border:1px solid #fff;border-radius:16px;background:linear-gradient(180deg,#fff,#f8fafb);box-shadow:0 1px 0 #cbd6de,0 4px 0 -1px #d6dfe6,0 14px 24px -8px #1a354840,inset 0 1px 0 #fff}
+.d3 .head{background:linear-gradient(180deg,#eef3f6,#e6edf1);box-shadow:inset 0 -1px 0 #d5dfe6}
+.d3 .hero{border-radius:18px;background:radial-gradient(120% 90% at 15% 0%,#4a7488 0,#2d4a5b 45%,#1b303d 100%);box-shadow:0 6px 0 #122330,0 20px 30px -8px #12233080,inset 0 1px 0 #ffffff40,inset 0 -10px 24px #00000030}
+.d3 .hero .big{text-shadow:0 2px 0 #0f1f29,0 6px 14px #00000055}
+/* 누를 수 있는 것은 두께가 있고, 누르면 들어감 */
+.d3 .btn,.d3 .link,.d3 .plans button:not(.cmp),.d3 .seg button{border:1px solid #d5dfe6;background:linear-gradient(180deg,#fff,#e9eff3);box-shadow:0 3px 0 #bccad4,0 5px 9px #1a354826,inset 0 1px 0 #fff;transition:transform .07s,box-shadow .07s}
+.d3 .btn.primary,.d3 .plans button.on:not(.cmp){color:#fff;border-color:#14596f;background:linear-gradient(180deg,#2c8aa6,#196c85);box-shadow:0 3px 0 #0f4658,0 6px 11px #196c8555,inset 0 1px 0 #ffffff55;text-shadow:0 1px 1px #00000045}
+.d3 .btn:active,.d3 .link:active,.d3 .plans button:not(.cmp):active,.d3 .seg button:active{transform:translateY(3px);box-shadow:0 0 0 #bccad4,0 1px 3px #1a354826}
+.d3 .seg button.on{color:var(--accent);border-color:var(--accent);background:linear-gradient(180deg,#d6e8ee,#eef7f9);box-shadow:inset 0 3px 6px #1a35482e;transform:translateY(3px)}
+.d3 .ben .btn{pointer-events:none}
+.d3 .ben:active .btn{transform:translateY(3px);box-shadow:0 1px 3px #1a354826}
+.d3 .it:active,.d3 .ben:active{background:#eef4f7}
+.d3 .tag{box-shadow:inset 0 1px 3px #1a354830}
+.d3 .switch{box-shadow:inset 0 3px 6px #00000040}
+.d3 .switch.on{background:linear-gradient(180deg,#19647c,#2c8aa6)}
+.d3 .switch:after{background:radial-gradient(circle at 35% 30%,#fff 0,#fff 35%,#d3dde3 100%);box-shadow:0 2px 5px #0006}
+.d3 .bulk{background:linear-gradient(180deg,#34505f,#223845)}
+.d3 .bulk button{background:linear-gradient(180deg,#ffffff38,#ffffff14);box-shadow:0 3px 0 #0f1f29,inset 0 1px 0 #ffffff44}
+.d3 .foot{border-top:0;border-radius:20px 20px 0 0;background:linear-gradient(180deg,#fff,#f0f4f7);box-shadow:0 -10px 28px #1a354833,inset 0 1px 0 #fff}
+.d3 .sheet{background:linear-gradient(180deg,#fff,#eef2f5);box-shadow:0 -18px 40px #0b1b2766,inset 0 2px 0 #fff}
+.d3 .grab{box-shadow:inset 0 1px 2px #0004}
 </style>
 </head>
-<body>
+<body class="d3">
 <div class="app" id="app"></div>
 <div class="dim" id="dim" onclick="closeSheet()"></div>
 <div class="sheet" id="sheet"></div>
@@ -121,7 +149,7 @@ var BEN=[
 ];
 function render(){
   var p=P(),S=calc(p);
-  var h='<div class="top"><div class="between"><div><div class="logo">coway</div><div class="sub">QUOTE STUDIO</div></div><button class="link" onclick="toast(\'태블릿 연결 관리 (시안)\')"><i></i>태블릿 연결됨</button></div><div class="tabs"><span class="on">견적서</span><span>제휴카드</span><span>고객 안내문</span></div></div><div class="content">';
+  var h='<div class="top"><div class="between"><div><div class="logo">coway</div><div class="sub">QUOTE STUDIO</div></div><button class="link" style="margin-left:auto" onclick="document.body.classList.toggle(\'d3\');render()">'+(document.body.classList.contains('d3')?'평면 보기':'입체 보기')+'</button><button class="link" onclick="toast(\'태블릿 연결 관리 (시안)\')"><i></i>태블릿 연결됨</button></div><div class="tabs"><span class="on">견적서</span><span>제휴카드</span><span>고객 안내문</span></div></div><div class="content">';
   h+='<div class="plans">'+plans.map(function(x,i){return '<button class="'+(i===ap?'on':'')+'" onclick="ap='+i+';render()">'+x.name+'</button>';}).join('')+(plans.length<3?'<button onclick="clonePlan()">＋</button>':'')+(plans.length>1?'<button class="cmp" onclick="openSheet(\'compare\')">차이 비교 ›</button>':'')+'</div>';
   h+='<div class="hero"><small>첫 달 월 렌탈료</small><div class="big">'+won(S.first)+'<em> /월</em></div>'+S.tl.map(function(s){return '<div class="l"><span>'+s.from+'~'+s.to+'개월</span><b>'+won(s.rate)+'/월</b></div>';}).join('')+'</div>';
   h+='<div class="title"><h2>제품 목록 <span class="tag">'+p.items.length+'</span></h2><div><button class="btn" onclick="select=!select;render()">'+(select?'선택 해제':'선택')+'</button> <button class="btn primary" onclick="addItem()">＋ 추가</button></div></div>';
